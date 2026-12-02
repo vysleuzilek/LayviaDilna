@@ -245,7 +245,7 @@ async function seedDemo() {
   st.orders = [
     mk(1001, 25, { name: 'Tereza Nováková', email: 'tereza@example.com', phone: '' },
       [{ product: 'Luna', qty: 1, photos: [good], text: 'Mámě ♥', approved: false, printed: 0 }],
-      { method: 'Zásilkovna', point: 'Z-BOX Nový Bydžov, Masarykova', address: '' }, 0, 'kontrola', { gift: true }),
+      { method: 'Zásilkovna', point: 'Z-BOX Nový Bydžov, Masarykova', address: '' }, 0, 'kontrola', { gift: true, giftMessage: 'Mami, děkuju za všechno. Všechno nejlepší k narozeninám! Terka' }),
     mk(1002, 90, { name: 'Jan Dvořák', email: 'jan@example.com', phone: '' },
       [{ product: 'Klíčenka', qty: 1, photos: [bad], text: 'Rex', approved: false, printed: 0 }],
       { method: 'PPL', point: '', address: 'Hradecká 12, 500 02 Hradec Králové' }, 0, 'kontrola'),
@@ -328,7 +328,7 @@ function packingNeeds(o) {
   const need = {};
   for (const it of o.items) for (const [id, n] of Object.entries(prod(it.product).uses || {})) need[id] = (need[id] || 0) + n * it.qty;
   if (o.gift) need.giftbox = (need.giftbox || 0) + 1;
-  if (o.items.some(it => it.text) || o.gift) need.card = (need.card || 0) + 1;
+  if (o.gift) need.card = (need.card || 0) + 1;
   return need;
 }
 const lowStock = () => Store.state.inventory.filter(i => i.qty <= i.min);
@@ -482,8 +482,6 @@ pages.kontrola = ([id, idx]) => {
   const i = Number(idx) || 0; const it = o.items[i]; if (!it) return back(`#/o/${id}`);
   const ph = it.photos[0]; const qc = ph?.qc; const tc = checkText(it.text);
   const allOk = (qc?.ok ?? false) && tc.ok;
-  const mail = `mailto:${encodeURIComponent(o.customer.email)}?subject=${encodeURIComponent(`Layvia – objednávka #${o.number}: prosíme o jinou fotku`)}&body=${encodeURIComponent(
-    `Dobrý den,\n\nděkujeme za objednávku #${o.number}. Než začneme tisknout, potřebujeme od Vás prosím jinou fotku pro ${it.product}:\n\n${(qc?.checks || []).filter(c => !c.ok).map(c => '• ' + c.hint).join('\n')}${!tc.ok ? `\n• Text „${it.text}“: ${tc.value}` : ''}\n\nStačí odpovědět na tento e-mail a fotku přiložit (ideálně originál z telefonu, ne ze sociálních sítí).\n\nDěkujeme,\nOndřej z Layvia`)}`;
   return `
   ${back(`#/o/${o.id}`, `#${o.number}`)}
   ${pageHead('Kontrola fotky', `<span class="sub">položka ${i + 1}/${o.items.length}</span>`)}
@@ -503,7 +501,7 @@ pages.kontrola = ([id, idx]) => {
       ${it.approved ? `<div class="banner">Tahle položka je schválená.</div>` : ''}
       <button class="btn full" data-act="approve" data-id="${o.id}" data-i="${i}" ${it.approved ? 'disabled' : ''}>${allOk ? 'Schválit k tisku' : 'Přesto schválit'}</button>
       <div class="grid2">
-        <a class="btn ghost" href="${mail}">Napsat o novou fotku</a>
+        <button class="btn ghost" data-act="mailphoto" data-id="${o.id}" data-i="${i}">Napsat o novou fotku</button>
         <label class="btn ghost">Nahrát jinou<input type="file" accept="image/*" hidden data-act="replacephoto" data-id="${o.id}" data-i="${i}"></label>
       </div>
     </div>
@@ -557,12 +555,10 @@ pages.baleni = ([id]) => {
   const items = [
     ...o.items.map((it, i) => ({ key: 'item' + i, label: `${it.product}${it.qty > 1 ? ' ×' + it.qty : ''} – zkontrolovat proti světlu` })),
     ...Object.entries(need).map(([k, n]) => ({ key: k, label: `${inv.find(x => x.id === k)?.name || k} ×${n}` })),
-    { key: 'sheet', label: 'Výrobní list / dodací list do krabice' },
     { key: 'label', label: `Štítek ${o.shipping.method} nalepený` },
   ];
   const packed = o.packed || {};
   const done = items.every(x => packed[x.key]);
-  const card = o.items.find(i => i.text)?.text;
   const short = Object.entries(need).filter(([k, n]) => (inv.find(x => x.id === k)?.qty ?? 0) < n);
   return `
   ${back(`#/o/${o.id}`, `#${o.number}`)}
@@ -581,14 +577,16 @@ pages.baleni = ([id]) => {
         : `<button class="btn full" data-act="packed" data-id="${o.id}" ${done ? '' : 'disabled'}>Zabaleno – odečíst ze skladu</button>`}
     </div>
     <div class="col">
-      ${(card || o.gift) ? `<div class="card"><span class="label">Kartička</span><div class="note">${esc(card || 'S láskou')}</div>
+      ${o.gift ? `<div class="card"><span class="label">Kartička k dárkovému balení</span>
+        ${cardPreview(o)}
+        <label class="field">Text přání (od zákazníka)<textarea data-act="giftmsg" data-id="${o.id}" maxlength="${GIFT_MAX}" placeholder="Zákazník nenapsal přání – karta bude jen s podpisem Layvia">${esc(o.giftMessage || '')}</textarea></label>
         <button class="btn ghost" data-act="printcard" data-id="${o.id}">Vytisknout kartičku</button></div>` : ''}
       <div class="card">
         <span class="label">Doprava</span>
         <div><b>${esc(o.shipping.method)}</b><div class="sub">${esc(o.shipping.point || o.shipping.address)}</div></div>
         <div class="sub">Štítek zatím tiskni v administraci ${o.shipping.method === 'PPL' ? 'PPL' : 'Zásilkovny (client.packeta.com)'}.</div>
       </div>
-      <button class="btn ghost full" data-act="sheet" data-id="${o.id}">Vytisknout výrobní list</button>
+      <button class="btn ghost full" data-act="sheet" data-id="${o.id}">Výrobní list (jen pro tebe, nedává se do krabice)</button>
     </div>
   </div>`;
 };
@@ -655,15 +653,15 @@ pages.nastaveni = () => {
       </div>
     </div>
   </div>
-  <div class="sub small" style="text-align:center">Layvia Dílna · v1.1</div>`;
+  <div class="sub small" style="text-align:center">Layvia Dílna · v1.2</div>`;
 };
 
-const newDraft = () => ({ number: '', test: true, name: '', email: '', phone: '', method: 'Zásilkovna', point: '', address: '', gift: false, note: '', total: '', items: [{ product: 'Classic', qty: 1, text: '', photos: [] }] });
+const newDraft = () => ({ number: '', test: true, giftMessage: '', name: '', email: '', phone: '', method: 'Zásilkovna', point: '', address: '', gift: false, note: '', total: '', items: [{ product: 'Classic', qty: 1, text: '', photos: [] }] });
 let draft = newDraft();
 pages.nova = () => `
   ${back('#/objednavky', 'Objednávky')}
-  ${pageHead('Nová objednávka')}
-  <div class="banner">Dokud není napojený Shopify, přepisuješ sem objednávky ručně. Pro test nahraj libovolnou fotku z galerie.</div>
+  ${pageHead('Nová objednávka', `<button class="btn desk-only" data-act="create">Vytvořit objednávku</button>`)}
+  <div class="banner">Povinné je jen <b style="color:#fff">jméno</b> a <b style="color:#fff">fotka</b> u každé položky. Zbytek můžeš u testu nechat prázdný. Pak klikni na <b style="color:#fff">Vytvořit objednávku</b> – objednávka se objeví ve stavu Ke kontrole.</div>
   <div class="layout">
     <div class="col">
       ${draft.items.map((it, i) => `<div class="card">
@@ -672,8 +670,8 @@ pages.nova = () => `
           <label class="field">Produkt<select data-di="${i}" data-f="product">${Object.keys(Store.state.settings.products || DEFAULT_PRODUCTS).map(p => `<option ${it.product === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
           <label class="field">Kusů<input type="number" min="1" data-di="${i}" data-f="qty" value="${it.qty}"></label>
         </div>
-        <label class="field">Text / věnování (max ${TEXT_MAX})<input data-di="${i}" data-f="text" value="${esc(it.text)}" placeholder="Mámě ♥"></label>
-        <div class="row">${thumb(it.photos[0], 88)}<label class="btn ghost grow">${it.photos[0] ? 'Změnit fotku' : 'Nahrát fotku'}<input type="file" accept="image/*" hidden data-act="dphoto" data-i="${i}"></label></div>
+        <label class="field">Text na výrobku (nepovinné, max ${TEXT_MAX})<input data-di="${i}" data-f="text" value="${esc(it.text)}" placeholder="Mámě ♥"></label>
+        <div class="row">${thumb(it.photos[0], 88)}<label class="btn ${it.photos[0] ? 'ghost' : ''} grow">${it.photos[0] ? 'Změnit fotku' : 'Nahrát fotku *'}<input type="file" accept="image/*" hidden data-act="dphoto" data-i="${i}"></label></div>
         ${it.photos[0] ? `<div class="sub small">${it.photos[0].w}×${it.photos[0].h}px · kontrola: ${it.photos[0].qc.ok ? 'OK' : 'najde problém'}</div>` : ''}
       </div>`).join('')}
       <button class="btn ghost" data-act="dadd">+ Další položka</button>
@@ -682,7 +680,7 @@ pages.nova = () => `
       <div class="card">
         <span class="label">Objednávka</span>
         <label class="field">Číslo ze Shopify (prázdné = testovací)<input data-d="number" value="${esc(draft.number)}" placeholder="např. 1001"></label>
-        <label class="field">Jméno<input data-d="name" value="${esc(draft.name)}" placeholder="Jana Nováková"></label>
+        <label class="field">Jméno *<input data-d="name" value="${esc(draft.name)}" placeholder="Jana Nováková"></label>
         <label class="field">E-mail<input type="email" data-d="email" value="${esc(draft.email)}" placeholder="jana@seznam.cz"></label>
         <label class="field">Telefon<input type="tel" data-d="phone" value="${esc(draft.phone)}"></label>
       </div>
@@ -692,7 +690,8 @@ pages.nova = () => `
         ${draft.method === 'Zásilkovna'
           ? `<label class="field">Výdejní místo<input data-d="point" value="${esc(draft.point)}" placeholder="Z-BOX Nový Bydžov"></label>`
           : `<label class="field">Adresa<input data-d="address" value="${esc(draft.address)}" placeholder="Ulice 1, 500 02 Město"></label>`}
-        <label class="check"><input type="checkbox" data-d="gift" ${draft.gift ? 'checked' : ''}><span>Dárkové balení</span></label>
+        <label class="check"><input type="checkbox" data-d="gift" ${draft.gift ? 'checked' : ''}><span>Dárkové balení (krabice + kartička s přáním)</span></label>
+        ${draft.gift ? `<label class="field">Text přání na kartičku<textarea data-d="giftMessage" maxlength="${GIFT_MAX}" placeholder="Mami, děkuju za všechno ♥">${esc(draft.giftMessage)}</textarea></label>` : ''}
         <label class="field">Celkem (Kč, nepovinné)<input type="number" data-d="total" value="${esc(draft.total)}"></label>
         <label class="field">Poznámka<textarea data-d="note">${esc(draft.note)}</textarea></label>
       </div>
@@ -733,6 +732,8 @@ window.addEventListener('hashchange', () => render(true));
 
 // klávesové zkratky na počítači: N = nová objednávka, / = hledat, 1–4 = záložky
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ($('#modal')) return;
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
   if (e.key === 'n' || e.key === 'N') { location.hash = '#/nova'; e.preventDefault(); }
   else if (e.key === '/') { if (parseRoute().name !== 'objednavky') location.hash = '#/objednavky'; setTimeout(() => $('#q')?.focus(), 50); e.preventDefault(); }
@@ -756,18 +757,55 @@ setInterval(() => {
 /* ============================== TISK PAPÍRŮ ============================== */
 function printHTML(html) { $('#print').innerHTML = html; setTimeout(() => window.print(), 150); }
 function productionSheet(o) {
-  return `<div class="p-page"><div class="p-head"><div><h2 style="margin:0">Layvia · objednávka #${esc(o.number)}</h2><div>${fmtDate(o.createdAt)}</div></div>
-    <div style="text-align:right"><b>${esc(o.customer.name)}</b><br>${esc(o.shipping.method)}<br>${esc(o.shipping.point || o.shipping.address)}</div></div>
-    ${o.items.map(it => `<div class="p-item">${it.photos[0] ? `<img src="${it.photos[0].src}">` : ''}<div><h3 style="margin:0 0 6px">${esc(it.product)} × ${it.qty}</h3>
-      <div>Text: <b>${esc(it.text || '—')}</b></div><div>Filament: ${prod(it.product).grams * it.qty} g · tisk ${fmtDur(prod(it.product).minutes * it.qty)}</div>
-      <div>Fotka: ${it.photos[0] ? `${it.photos[0].w}×${it.photos[0].h}px` : '—'}</div></div></div>`).join('')}
-    ${o.gift ? '<p><b>Dárkové balení</b> – krabice, stuha, kartička</p>' : ''}
-    ${o.note ? `<p>Poznámka: ${esc(o.note)}</p>` : ''}
-    <p style="margin-top:20px">☐ vytištěno ☐ zkontrolováno ☐ zabaleno ☐ odesláno</p></div>`;
+  const box = t => `<span class="p-box"></span>${t}`;
+  return `<div class="p-page p-sheet">
+    <div class="p-head"><div><div class="p-brand">LAYVIA · VÝROBNÍ LIST</div><h2>#${esc(o.number)}</h2><div class="p-muted">${fmtDate(o.createdAt)}</div></div>
+      <div style="text-align:right"><b>${esc(o.customer.name)}</b><br>${esc(o.shipping.method)}<br><span class="p-muted">${esc(o.shipping.point || o.shipping.address)}</span></div></div>
+    ${o.items.map(it => `<div class="p-item">${it.photos[0] ? `<img src="${it.photos[0].src}">` : ''}<div>
+      <h3>${esc(it.product)} × ${it.qty}</h3>
+      <div>Text na výrobku: <b>${esc(it.text || '—')}</b></div>
+      <div class="p-muted">Filament ${prod(it.product).grams * it.qty} g · tisk ${fmtDur(prod(it.product).minutes * it.qty)} · fotka ${it.photos[0] ? `${it.photos[0].w}×${it.photos[0].h}px` : '—'}</div></div></div>`).join('')}
+    ${o.gift ? `<div class="p-item" style="display:block"><b>Dárkové balení</b> – krabice, stuha, kartička${o.giftMessage ? `<div class="p-muted" style="margin-top:4px">Přání: „${esc(o.giftMessage)}“</div>` : ''}</div>` : ''}
+    ${o.note ? `<div class="p-item" style="display:block"><b>Poznámka:</b> ${esc(o.note)}</div>` : ''}
+    <div class="p-checks">${box('vytištěno')}${box('zkontrolováno proti světlu')}${box('zabaleno')}${box('odesláno')}</div>
+    <div class="p-foot">Interní papír pro dílnu – do zásilky se nevkládá.</div></div>`;
 }
+const GIFT_MAX = 160;
+function cardInner(o) {
+  const msg = (o.giftMessage || '').trim();
+  return `<div class="gc-top">LAYVIA</div>
+    <div class="gc-msg ${msg.length > 90 ? 'long' : ''}">${msg ? esc(msg).replace(/\n/g, '<br>') : 'Malý dárek<br>s velkou vzpomínkou.'}</div>
+    <div class="gc-line"></div>
+    <div class="gc-foot">vyrobeno ručně v Česku</div>`;
+}
+const cardPreview = o => `<div class="gc gc-preview">${cardInner(o)}</div>`;
 function giftCard(o) {
-  const t = o.items.find(i => i.text)?.text || 'S láskou';
-  return `<div class="p-page"><div class="p-card"><div>${esc(t)}</div><small>Layvia · vyrobeno ručně v Česku</small></div></div>`;
+  // A6 karta (148 × 105 mm) uprostřed A4 s ořezovými značkami
+  return `<div class="p-page p-cardpage"><div class="gc-wrap"><i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i>
+    <div class="gc">${cardInner(o)}</div></div>
+    <div class="p-foot">Vytiskni na tvrdší papír (200–300 g/m²), měřítko 100 %, a ořízni podle značek.</div></div>`;
+}
+function mailPhotoText(o, i) {
+  const it = o.items[i]; const qc = it.photos[0]?.qc; const tc = checkText(it.text);
+  const reasons = [...(qc?.checks || []).filter(c => !c.ok).map(c => '• ' + c.hint), ...(!tc.ok ? [`• Text „${it.text}“: ${tc.value}`] : [])];
+  return {
+    to: o.customer.email,
+    subject: `Layvia – objednávka #${o.number}: prosíme o jinou fotku`,
+    body: `Dobrý den,\n\nděkujeme za objednávku #${o.number}. Než začneme vyrábět, potřebujeme od Vás prosím jinou fotku k produktu ${it.product}:\n\n${reasons.join('\n') || '• Fotka není pro tisk vhodná'}\n\nStačí odpovědět na tento e-mail a fotku přiložit – ideálně originál z telefonu, ne snímek z Messengeru nebo Instagramu (ty bývají zmenšené).\n\nDěkujeme,\nOndřej z Layvia`,
+  };
+}
+function openModal(html) {
+  closeModal();
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal';
+  m.innerHTML = `<div class="modal-box card">${html}</div>`;
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(); });
+  document.body.appendChild(m);
+}
+function closeModal() { $('#modal')?.remove(); }
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast('Zkopírováno');
 }
 
 /* ============================== UDÁLOSTI ============================== */
@@ -822,6 +860,20 @@ document.addEventListener('click', async e => {
       }
       case 'sheet': printHTML(productionSheet(o)); break;
       case 'printcard': printHTML(giftCard(o)); break;
+      case 'mailphoto': {
+        const m = mailPhotoText(o, Number(el.dataset.i)); window._mail = m;
+        const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.to)}&su=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+        openModal(`<div class="row between"><h2>E-mail zákazníkovi</h2><button class="iconbtn" data-close aria-label="Zavřít">✕</button></div>
+          <div class="sub">Zkopíruj a pošli ze svého e-mailu (Seznam, Gmail…). Na mobilu můžeš rovnou otevřít aplikaci Mail.</div>
+          <div class="field">Komu<div class="row"><input readonly value="${esc(m.to)}" class="grow"><button class="btn ghost sm" data-act="copy" data-k="to">Kopírovat</button></div></div>
+          <div class="field">Předmět<div class="row"><input readonly value="${esc(m.subject)}" class="grow"><button class="btn ghost sm" data-act="copy" data-k="subject">Kopírovat</button></div></div>
+          <div class="field">Text<textarea readonly rows="11">${esc(m.body)}</textarea></div>
+          <button class="btn" data-act="copy" data-k="body">Kopírovat text e-mailu</button>
+          <div class="grid2"><a class="btn ghost" href="mailto:${encodeURIComponent(m.to)}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}">Otevřít v aplikaci Mail</a>
+          <a class="btn ghost" href="${gmail}" target="_blank" rel="noopener">Otevřít v Gmailu</a></div>`);
+        break;
+      }
+      case 'copy': await copyText(window._mail?.[el.dataset.k] || ''); break;
       case 'qty': await adjustStock({ [id]: Number(el.dataset.d) }); break;
       case 'additem': case 'edititem': {
         const inv = clone(Store.state.inventory);
@@ -856,7 +908,7 @@ document.addEventListener('click', async e => {
           customer: { name: draft.name.trim(), email: draft.email.trim(), phone: draft.phone.trim() },
           items: draft.items.map(i => ({ product: i.product, qty: Math.max(1, Number(i.qty) || 1), text: i.text.trim(), photos: i.photos, approved: false, printed: 0 })),
           shipping: { method: draft.method, point: draft.method === 'Zásilkovna' ? draft.point.trim() : '', address: draft.method === 'PPL' ? draft.address.trim() : '' },
-          total: Number(draft.total) || 0, gift: draft.gift, note: draft.note.trim(), status: 'kontrola', packed: {},
+          total: Number(draft.total) || 0, gift: draft.gift, giftMessage: draft.gift ? draft.giftMessage.trim() : '', note: draft.note.trim(), status: 'kontrola', packed: {},
           log: [{ t: Date.now(), m: real ? 'Objednávka zadána ručně' : 'Objednávka vytvořena (test)' }],
         };
         if (!real) s.nextNumber = n + 1;
@@ -895,7 +947,10 @@ document.addEventListener('change', async e => {
     } else if (el.dataset.prod) {
       const s = clone(Store.state.settings); s.products = s.products || clone(DEFAULT_PRODUCTS);
       s.products[el.dataset.prod][el.dataset.f] = Number(el.value); await Store.saveMeta('settings', s); toast('Uloženo');
-    } else if (el.dataset.d === 'gift') draft.gift = el.checked;
+    } else if (el.dataset.d === 'gift') { draft.gift = el.checked; render(true); }
+    else if (el.dataset.act === 'giftmsg') {
+      const o = Store.order(el.dataset.id); o.giftMessage = el.value.trim(); await Store.saveOrder(o); toast('Přání uloženo');
+    }
   } catch (err) { console.error(err); toast('Chyba: ' + (err.message || err)); }
 });
 
@@ -907,6 +962,8 @@ document.addEventListener('input', e => {
     const list = sortedOrders().filter(o => listFilter === 'vse' || o.status === listFilter || (listFilter === 'tisk' && o.status === 'tiskne'))
       .filter(o => !q || `${o.number} ${o.customer.name} ${o.customer.email} ${itemsLabel(o)}`.toLowerCase().includes(q));
     $('#olist').innerHTML = list.map(orderCard).join('') || '<div class="empty">Nic tu není.</div>';
+  } else if (el.dataset.act === 'giftmsg') {
+    const pv = $('.gc-preview'); if (pv) pv.innerHTML = cardInner({ giftMessage: el.value });
   } else if (el.dataset.d && el.dataset.d !== 'gift') draft[el.dataset.d] = el.value;
   else if (el.dataset.di !== undefined) { const it = draft.items[Number(el.dataset.di)]; it[el.dataset.f] = el.dataset.f === 'qty' ? Number(el.value) : el.value; }
 });

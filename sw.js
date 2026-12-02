@@ -1,5 +1,5 @@
 // Jednoduchý service worker: nejdřív síť, při výpadku z cache (appka jde otevřít i offline).
-const CACHE = 'dilna-v2';
+const CACHE = 'dilna-v3';
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon.svg', './icon-512.png'];
 
 self.addEventListener('install', e => {

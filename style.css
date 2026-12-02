@@ -82,17 +82,52 @@ a.card{text-decoration:none;color:#fff}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .login{min-height:80vh;justify-content:center}
 #print{display:none}
+
+/* ===== okno (e-mail) ===== */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:30;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.modal-box{width:100%;max-width:620px;max-height:92vh;overflow:auto}
+.modal textarea{font-size:14px;line-height:1.45}
+@media (min-width:900px){.modal{align-items:center;padding-left:252px}}
+
+/* ===== kartička (náhled i tisk) ===== */
+.gc{width:148mm;height:105mm;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12mm 16mm;box-sizing:border-box;position:relative;font-family:var(--font)}
+.gc::before{content:"";position:absolute;inset:5mm;border:.3mm solid #111;border-radius:3mm;pointer-events:none}
+.gc-top{font-size:8.5pt;font-weight:600;letter-spacing:.5em;margin-right:-.5em}
+.gc-msg{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:20pt;line-height:1.25;margin:auto 0;max-width:110mm}
+.gc-msg.long{font-size:15pt}
+.gc-line{width:14mm;height:.3mm;background:#111;margin-bottom:3mm}
+.gc-foot{font-size:7pt;letter-spacing:.3em;text-transform:uppercase;color:#555;margin-right:-.3em}
+.gc-preview{width:100%;height:auto;aspect-ratio:148/105;border-radius:10px;padding:7% 9%}
+.gc-preview::before{inset:3.5%;border-width:1px}
+.gc-preview .gc-top{font-size:10px}
+.gc-preview .gc-msg{font-size:clamp(17px,3.2vw,26px)}
+.gc-preview .gc-msg.long{font-size:clamp(14px,2.4vw,19px)}
+.gc-preview .gc-foot{font-size:8px}
+
+@page{size:A4;margin:0}
 @media print{
-  body{background:#fff;color:#000;padding:0}
-  #app,.tabbar,.toast{display:none!important}
+  body{background:#fff;color:#000;padding:0!important}
+  #app,.tabbar,.toast,.modal{display:none!important}
   #print{display:block!important;font-family:var(--font);color:#000}
-  .p-page{page-break-after:always;padding:12mm}
+  .p-page{page-break-after:always;padding:16mm 16mm;box-sizing:border-box;min-height:296mm;position:relative}
   .p-page:last-child{page-break-after:auto}
-  .p-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
-  .p-item{display:flex;gap:12px;border:1px solid #ccc;border-radius:8px;padding:10px;margin-bottom:10px;break-inside:avoid}
-  .p-item img{width:45mm;height:45mm;object-fit:cover;border-radius:6px}
-  .p-card{width:148mm;min-height:105mm;border:1px dashed #999;border-radius:6mm;padding:14mm;display:flex;flex-direction:column;justify-content:center;font-size:16pt;line-height:1.5;margin:0 auto}
-  .p-card small{font-size:10pt;color:#555;margin-top:8mm;letter-spacing:.2em;text-transform:uppercase}
+  .p-brand{font-size:8pt;letter-spacing:.3em;font-weight:700;color:#666}
+  .p-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:.5mm solid #000;padding-bottom:4mm;margin-bottom:6mm;font-size:10pt;line-height:1.45}
+  .p-head h2{margin:1mm 0;font-size:22pt}
+  .p-muted{color:#666;font-size:9.5pt}
+  .p-item{display:flex;gap:6mm;border:.3mm solid #ccc;border-radius:3mm;padding:4mm;margin-bottom:4mm;break-inside:avoid;font-size:10.5pt;line-height:1.5}
+  .p-item h3{margin:0 0 2mm;font-size:13pt}
+  .p-item img{width:42mm;height:42mm;object-fit:cover;border-radius:2mm}
+  .p-checks{display:flex;gap:7mm;flex-wrap:wrap;margin-top:6mm;font-size:10.5pt}
+  .p-box{display:inline-block;width:3.6mm;height:3.6mm;border:.35mm solid #000;border-radius:.6mm;margin-right:2mm;vertical-align:-.6mm}
+  .p-foot{position:absolute;left:16mm;right:16mm;bottom:10mm;font-size:8pt;color:#888;text-align:center}
+  .p-cardpage{display:flex;flex-direction:column;align-items:center;padding-top:40mm}
+  .gc-wrap{position:relative}
+  .cm{position:absolute;width:8mm;height:8mm}
+  .cm.tl{left:-8mm;top:-8mm;border-right:.2mm solid #000;border-bottom:.2mm solid #000}
+  .cm.tr{right:-8mm;top:-8mm;border-left:.2mm solid #000;border-bottom:.2mm solid #000}
+  .cm.bl{left:-8mm;bottom:-8mm;border-right:.2mm solid #000;border-top:.2mm solid #000}
+  .cm.br{right:-8mm;bottom:-8mm;border-left:.2mm solid #000;border-top:.2mm solid #000}
 }
 
 /* ===== rozložení: mobil (výchozí) ===== */
