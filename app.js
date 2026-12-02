@@ -207,6 +207,182 @@ function checkText(t) {
   return { ok: true, value: `${t.length}/${TEXT_MAX} znaků` };
 }
 
+/* ============================== 3D LITOFANIE → STL ============================== */
+// Z fotky zákazníka vyrobí model pro 3D tisk: tenké místo = světlé, tlusté = tmavé.
+// Klíčenka = celá klíčenka (rámeček + očko + litofanie), rámečky = samotná deska.
+const DEFAULT_LITHO = {
+  tmin: 0.8, tmax: 3.0, border: 1.5, mu: 1.25, plateRes: 0.3,
+  key: { w: 40, h: 50, frame: 3, ft: 3.4, r: 4, tab: 6, hole: 2.3, res: 0.2 },
+  plates: { Classic: { w: 120, h: 156 }, Luna: { w: 60, h: 60 }, Deska: { w: 120, h: 156 } },
+};
+function lithoCfg() {
+  const s = Store.state.settings.litho || {};
+  return { ...clone(DEFAULT_LITHO), ...s, key: { ...DEFAULT_LITHO.key, ...(s.key || {}) }, plates: { ...DEFAULT_LITHO.plates, ...(s.plates || {}) } };
+}
+const isKeychain = p => /kl[ií][čc]enk/i.test(p || '');
+function lithoPlateFor(product, cfg) {
+  const k = Object.keys(cfg.plates).find(k => (product || '').toLowerCase().includes(k.toLowerCase()));
+  return { name: k || 'Classic', ...(cfg.plates[k || 'Classic']) };
+}
+function lithoSpec(product) {
+  const c = lithoCfg();
+  if (isKeychain(product)) { const k = c.key; return { kind: 'key', label: `Klíčenka ${k.w} × ${k.h} mm (s očkem ${k.w} × ${k.h + 2 + k.tab} mm)` }; }
+  const p = lithoPlateFor(product, c); return { kind: 'plate', label: `Deska ${p.name} ${p.w} × ${p.h} mm` };
+}
+
+// Jas fotky v mřížce nx × ny (oříznuto na střed, automatický kontrast). Řádek 0 = horní okraj.
+async function photoLuma(photo, nx, ny) {
+  const img = await loadImage(photo.src);
+  const ar = nx / ny, iw = img.naturalWidth, ih = img.naturalHeight;
+  let sw = iw, sh = ih; if (iw / ih > ar) sw = ih * ar; else sh = iw / ar;
+  const c = document.createElement('canvas'); c.width = nx; c.height = ny;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, nx, ny);
+  const d = ctx.getImageData(0, 0, nx, ny).data; const L = new Float32Array(nx * ny);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) L[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  const s = Float32Array.from(L).sort(); const lo = s[Math.floor(s.length * 0.01)], hi = s[Math.floor(s.length * 0.99)];
+  for (let p = 0; p < L.length; p++) L[p] = Math.min(1, Math.max(0, (L[p] - lo) / Math.max(1, hi - lo)));
+  return L;
+}
+
+class TriBuf {
+  constructor(cap) { this.a = new Float32Array(cap * 9); this.n = 0; }
+  push(a, b, c) {
+    if ((this.n + 1) * 9 > this.a.length) { const na = new Float32Array(this.a.length * 2); na.set(this.a); this.a = na; }
+    const o = this.n * 9; this.a.set(a, o); this.a.set(b, o + 3); this.a.set(c, o + 6); this.n++;
+  }
+  stl(name) {
+    const buf = new ArrayBuffer(84 + this.n * 50); const dv = new DataView(buf);
+    const head = ('Layvia ' + name).slice(0, 79); for (let i = 0; i < head.length; i++) dv.setUint8(i, head.charCodeAt(i) & 127);
+    dv.setUint32(80, this.n, true);
+    for (let t = 0, o = 84; t < this.n; t++, o += 50) {
+      const i = t * 9, A = this.a;
+      const ux = A[i + 3] - A[i], uy = A[i + 4] - A[i + 1], uz = A[i + 5] - A[i + 2];
+      const vx = A[i + 6] - A[i], vy = A[i + 7] - A[i + 1], vz = A[i + 8] - A[i + 2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
+      dv.setFloat32(o, nx / l, true); dv.setFloat32(o + 4, ny / l, true); dv.setFloat32(o + 8, nz / l, true);
+      for (let k = 0; k < 9; k++) dv.setFloat32(o + 12 + k * 4, A[i + k], true);
+      dv.setUint16(o + 48, 0, true);
+    }
+    return new Blob([buf], { type: 'model/stl' });
+  }
+}
+
+// Výšková mapa → uzavřené těleso. Uzly nx × ny, krok res, x0/yTop = poloha uzlu [0,0].
+// cellIn(i,j) říká, jestli buňka patří tělesu. rectBottom = celá deska, spodek jako jedna plocha.
+function heightfieldMesh(nx, ny, res, x0, yTop, Hn, cellIn, rectBottom) {
+  const tb = new TriBuf((nx - 1) * (ny - 1) * (rectBottom ? 2.2 : 4.2) + 1000);
+  const X = i => x0 + i * res, Y = j => yTop - j * res;
+  const T = (i, j) => [X(i), Y(j), Hn[j * nx + i]], B = (i, j) => [X(i), Y(j), 0];
+  const inside = (i, j) => i >= 0 && j >= 0 && i < nx - 1 && j < ny - 1 && cellIn(i, j);
+  const wall = (ui, uj, vi, vj) => { const ut = T(ui, uj), ub = B(ui, uj), vb = B(vi, vj), vt = T(vi, vj); tb.push(ut, ub, vb); tb.push(ut, vb, vt); };
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    if (!inside(i, j)) continue;
+    // a=(i,j) vlevo nahoře, b=(i+1,j), c=(i+1,j+1), d=(i,j+1)
+    const a = T(i, j), b = T(i + 1, j), c = T(i + 1, j + 1), d = T(i, j + 1);
+    tb.push(d, c, b); tb.push(d, b, a);
+    if (!rectBottom) { tb.push(B(i, j + 1), B(i + 1, j), B(i + 1, j + 1)); tb.push(B(i, j + 1), B(i, j), B(i + 1, j)); }
+    if (!inside(i, j + 1)) wall(i, j + 1, i + 1, j + 1);   // spodní hrana d→c
+    if (!inside(i + 1, j)) wall(i + 1, j + 1, i + 1, j);   // pravá c→b
+    if (!inside(i, j - 1)) wall(i + 1, j, i, j);           // horní b→a
+    if (!inside(i - 1, j)) wall(i, j, i, j + 1);           // levá a→d
+  }
+  if (rectBottom) {
+    const per = [];
+    for (let i = 0; i < nx; i++) per.push([i, ny - 1]);
+    for (let j = ny - 2; j >= 0; j--) per.push([nx - 1, j]);
+    for (let i = nx - 2; i >= 0; i--) per.push([i, 0]);
+    for (let j = 1; j < ny - 1; j++) per.push([0, j]);
+    const cen = [X((nx - 1) / 2), Y((ny - 1) / 2), 0];
+    for (let k = 0; k < per.length; k++) { const p = per[k], q = per[(k + 1) % per.length]; tb.push(cen, B(q[0], q[1]), B(p[0], p[1])); }
+  }
+  return tb;
+}
+
+async function buildLitho(photo, product) {
+  const c = lithoCfg(), span = c.tmax - c.tmin;
+  if (isKeychain(product)) {
+    const k = c.key, res = k.res, tabY = k.h / 2 + 2;
+    const x0 = -k.w / 2, yTop = tabY + k.tab, yBot = -k.h / 2;
+    const nx = Math.round(k.w / res) + 1, ny = Math.round((yTop - yBot) / res) + 1;
+    const iw = k.w / 2 - k.frame, ih = k.h / 2 - k.frame;              // vnitřní okno (polovina)
+    const lnx = Math.round(2 * iw / res) + 1, lny = Math.round(2 * ih / res) + 1;
+    const L = await photoLuma(photo, lnx, lny);
+    const Hn = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i * res, y = yTop - j * res;
+      if (Math.abs(x) <= iw + 1e-6 && Math.abs(y) <= ih + 1e-6) {
+        const li = Math.min(lnx - 1, Math.round((x + iw) / res)), lj = Math.min(lny - 1, Math.round((ih - y) / res));
+        Hn[j * nx + i] = c.tmin + (1 - L[lj * lnx + li]) * span;
+      } else Hn[j * nx + i] = k.ft;
+    }
+    const inRR = (x, y) => { const ax = Math.abs(x) - (k.w / 2 - k.r), ay = Math.abs(y) - (k.h / 2 - k.r);
+      if (Math.abs(x) > k.w / 2 || Math.abs(y) > k.h / 2) return false; if (ax <= 0 || ay <= 0) return true; return ax * ax + ay * ay <= k.r * k.r; };
+    const cellIn = (i, j) => { const x = x0 + (i + .5) * res, y = yTop - (j + .5) * res;
+      const dt = Math.hypot(x, y - tabY); if (dt <= k.hole) return false; return inRR(x, y) || dt <= k.tab; };
+    const tb = heightfieldMesh(nx, ny, res, x0, yTop, Hn, cellIn, false);
+    return { tb, preview: { L, nx: lnx, ny: lny }, size: `${k.w} × ${Math.round((yTop - yBot) * 10) / 10} × ${k.ft} mm`, grams: Math.round(k.w * k.h * ((c.tmin + c.tmax) / 2) * 0.00124 * 0.9 + 1) };
+  }
+  const p = lithoPlateFor(product, c), res = c.plateRes;
+  const nx = Math.round(p.w / res) + 1, ny = Math.round(p.h / res) + 1, b = c.border;
+  const bi = Math.round(b / res), lnx = Math.max(2, nx - 2 * bi), lny = Math.max(2, ny - 2 * bi);
+  const L = await photoLuma(photo, lnx, lny);
+  const Hn = new Float32Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const li = i - bi, lj = j - bi;
+    Hn[j * nx + i] = (li >= 0 && lj >= 0 && li < lnx && lj < lny) ? c.tmin + (1 - L[lj * lnx + li]) * span : c.tmax;
+  }
+  const tb = heightfieldMesh(nx, ny, res, 0, p.h, Hn, () => true, true);
+  return { tb, preview: { L, nx: lnx, ny: lny }, size: `${p.w} × ${p.h} × ${c.tmax} mm`, grams: Math.round(p.w * p.h * ((c.tmin + c.tmax) / 2) * 0.00124) };
+}
+
+// Simulace „proti světlu“ pro kontrolu před tiskem.
+function lithoPreviewCanvas(pv) {
+  const c = lithoCfg(), span = c.tmax - c.tmin;
+  const s = Math.min(1, 520 / Math.max(pv.nx, pv.ny));
+  const w = Math.round(pv.nx * s), h = Math.round(pv.ny * s);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.className = 'litho-pv';
+  const ctx = cv.getContext('2d'); const im = ctx.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const l = pv.L[Math.min(pv.ny - 1, Math.floor(y / s)) * pv.nx + Math.min(pv.nx - 1, Math.floor(x / s))];
+    const t = c.tmin + (1 - l) * span; const I = Math.min(1, Math.exp(-c.mu * (t - c.tmin)));
+    const o = (y * w + x) * 4; im.data[o] = 255 * I; im.data[o + 1] = 214 * I; im.data[o + 2] = 160 * I; im.data[o + 3] = 255;
+  }
+  ctx.putImageData(im, 0, 0); return cv;
+}
+
+async function makeSTL(o, i) {
+  const it = o.items[i]; const ph = it.photos[0];
+  if (!ph?.src) return toast('Fotku nejde načíst (HEIC?) – stáhni originál, převeď na JPG a nahraj přes „Nahrát jinou“');
+  toast('Vytvářím 3D model…');
+  await new Promise(r => setTimeout(r, 30));
+  const t0 = performance.now();
+  const r = await buildLitho(ph, it.product);
+  const name = `${o.number}-${(it.product || 'model').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-')}-${i + 1}.stl`;
+  const blob = r.tb.stl(name); const url = URL.createObjectURL(blob);
+  const dl = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  dl();
+  o.log.push({ t: Date.now(), m: `3D model vytvořen: ${name}` }); Store.saveOrder(o);
+  const spec = lithoSpec(it.product); const c = lithoCfg();
+  openModal(`<div class="row between"><h2>3D model hotový</h2><button class="iconbtn" data-close aria-label="Zavřít">✕</button></div>
+    <div class="sub">Soubor <b style="color:#fff">${esc(name)}</b> se stáhl. Otevři ho v Bambu Studiu – rozměry už sedí.</div>
+    <div class="litho-wrap"></div>
+    <div class="sub small" style="text-align:center">Simulace proti světlu – skutečný výtisk bude mít vrstvy a teplejší tón.</div>
+    <div class="card tight">
+      <div class="listrow"><span>Model</span><b>${esc(spec.label)}</b></div>
+      <div class="listrow"><span>Rozměr</span><b>${r.size}</b></div>
+      <div class="listrow"><span>Tloušťka fotky</span><b>${nf(c.tmin, 1)}–${nf(c.tmax, 1)} mm</b></div>
+      <div class="listrow"><span>Filament (odhad)</span><b>~${r.grams} g</b></div>
+      <div class="listrow"><span>Soubor</span><b>${nf(blob.size / 1048576, 1)} MB · ${nf(r.tb.n)} trojúhelníků · ${nf((performance.now() - t0) / 1000, 1)} s</b></div>
+    </div>
+    <div class="banner">Tisk: bílé PLA, naplocho rovnou stranou dolů, vrstva 0,08–0,1 mm, výplň 100 %, pomalejší rychlost.</div>
+    <button class="btn" data-dl>Stáhnout znovu</button>`);
+  const m = $('#modal');
+  m.querySelector('.litho-wrap').appendChild(lithoPreviewCanvas(r.preview));
+  m.querySelector('[data-dl]').addEventListener('click', dl);
+}
+
 /* ============================== DEMO DATA ============================== */
 // Vygeneruje 2 testovací fotky: jednu dobrou a jednu špatnou (malá + rozmazaná),
 // ať je hned vidět, jak kontrola funguje.
@@ -555,6 +731,9 @@ pages.o = ([id]) => {
         <div><b>${esc(o.shipping.method)}</b><div class="sub">${esc(o.shipping.point || o.shipping.address || '—')}</div></div>
         ${o.total ? `<div class="row between"><span class="sub">Celkem</span><b>${kc(o.total)}</b></div>` : ''}
       </div>
+      <div class="card tight"><span class="label">3D modely k tisku</span>
+        ${o.items.map((it, i) => `<div class="listrow"><span class="small">${esc(it.product)}${it.qty > 1 ? ' ×' + it.qty : ''}<br><span class="sub small">${esc(lithoSpec(it.product).label)}</span></span><button class="btn sm" data-act="stl" data-id="${o.id}" data-i="${i}" ${it.photos[0]?.src ? '' : 'disabled'}>STL</button></div>`).join('')}
+      </div>
       <div class="card tight"><span class="label">Historie</span>${o.log.slice().reverse().map(l => `<div class="listrow"><span class="small">${esc(l.m)}</span><span class="sub small">${fmtDate(l.t)}</span></div>`).join('')}</div>
       <div class="grid2">
         <button class="btn ghost" data-act="sheet" data-id="${o.id}">Výrobní list</button>
@@ -578,6 +757,8 @@ pages.kontrola = ([id, idx]) => {
       <div class="ph photo-big">${ph?.src ? `<a href="${ph.url || ph.src}" target="_blank" rel="noopener"><img src="${ph.src}" alt=""></a>` : ICON.photo}</div>
       ${ph?.url ? `<a class="btn ghost sm" href="${esc(ph.url)}" target="_blank" rel="noopener">Otevřít originál fotky (${ph.w ? `${ph.w}×${ph.h}px` : 'ze Shopify'})</a>` : ''}
       ${it.note ? `<div class="card tight"><span class="label">Další údaje</span><div class="sub">${esc(it.note)}</div></div>` : ''}
+      <div class="card tight"><span class="label">3D tisk</span><div class="sub">${esc(lithoSpec(it.product).label)}</div>
+        <button class="btn" data-act="stl" data-id="${o.id}" data-i="${i}" ${ph?.src ? '' : 'disabled'}>Vytvořit 3D model (STL)</button></div>
       ${o.items.length > 1 ? `<div class="row between">${i > 0 ? `<a class="back" href="#/kontrola/${o.id}/${i - 1}">← Předchozí</a>` : '<span></span>'}${i < o.items.length - 1 ? `<a class="back" href="#/kontrola/${o.id}/${i + 1}">Další →</a>` : ''}</div>` : ''}
     </div>
     <div class="col">
@@ -729,6 +910,21 @@ pages.nastaveni = () => {
     </div>
     <div class="col">
       <div class="card">
+        <span class="label">3D litofanie</span>
+        <div class="grid3">
+          <label class="field">nejtenčí (mm)<input type="number" step="0.1" data-litho="tmin" value="${lithoCfg().tmin}"></label>
+          <label class="field">nejtlustší (mm)<input type="number" step="0.1" data-litho="tmax" value="${lithoCfg().tmax}"></label>
+          <label class="field">okraj desky (mm)<input type="number" step="0.5" data-litho="border" value="${lithoCfg().border}"></label>
+        </div>
+        ${Object.entries(lithoCfg().plates).map(([k, v]) => `<div class="grid3"><div class="field">Deska ${esc(k)}<span class="sub small" style="padding-top:14px">šířka × výška</span></div>
+          <label class="field">šířka (mm)<input type="number" step="0.5" data-litho="plates.${esc(k)}.w" value="${v.w}"></label>
+          <label class="field">výška (mm)<input type="number" step="0.5" data-litho="plates.${esc(k)}.h" value="${v.h}"></label></div>`).join('')}
+        <div class="grid3"><div class="field">Klíčenka<span class="sub small" style="padding-top:14px">bez očka</span></div>
+          <label class="field">šířka (mm)<input type="number" step="0.5" data-litho="key.w" value="${lithoCfg().key.w}"></label>
+          <label class="field">výška (mm)<input type="number" step="0.5" data-litho="key.h" value="${lithoCfg().key.h}"></label></div>
+        <div class="sub small">Po prvních tiscích dolaď tloušťky: když je fotka proti světlu moc tmavá, zmenši „nejtlustší“; když je vybledlá, zvětši ji.</div>
+      </div>
+      <div class="card">
         <span class="label">Produkty – spotřeba na 1 kus</span>
         ${Object.entries(P).map(([k, v]) => `<div class="col" style="gap:6px"><b>${esc(k)}</b><div class="grid3">
           <label class="field">gramy<input type="number" data-prod="${esc(k)}" data-f="grams" value="${v.grams}"></label>
@@ -749,7 +945,7 @@ pages.nastaveni = () => {
       </div>
     </div>
   </div>
-  <div class="sub small" style="text-align:center">Layvia Dílna · v1.3</div>`;
+  <div class="sub small" style="text-align:center">Layvia Dílna · v1.4</div>`;
 };
 
 const newDraft = () => ({ number: '', test: true, giftMessage: '', name: '', email: '', phone: '', method: 'Zásilkovna', point: '', address: '', gift: false, note: '', total: '', items: [{ product: 'Classic', qty: 1, text: '', photos: [] }] });
@@ -969,6 +1165,7 @@ document.addEventListener('click', async e => {
           <a class="btn ghost" href="${gmail}" target="_blank" rel="noopener">Otevřít v Gmailu</a></div>`);
         break;
       }
+      case 'stl': await makeSTL(o, Number(el.dataset.i)); break;
       case 'shopsync': await syncShopify(true); render(true); break;
       case 'copy': await copyText(window._mail?.[el.dataset.k] || ''); break;
       case 'qty': await adjustStock({ [id]: Number(el.dataset.d) }); break;
@@ -1039,6 +1236,12 @@ document.addEventListener('change', async e => {
       toast('Záloha nahrána'); render(true);
     } else if (el.id === 'simspeed') {
       await Store.saveMeta('settings', { ...clone(Store.state.settings), simSpeed: Number(el.value) });
+    } else if (el.dataset.litho) {
+      const s = clone(Store.state.settings); s.litho = s.litho || {};
+      const path = el.dataset.litho.split('.'); let o = s.litho;
+      for (let k = 0; k < path.length - 1; k++) { o[path[k]] = o[path[k]] || {}; o = o[path[k]]; }
+      o[path[path.length - 1]] = Number(el.value);
+      await Store.saveMeta('settings', s); toast('Uloženo');
     } else if (el.dataset.sets) {
       await Store.saveMeta('settings', { ...clone(Store.state.settings), [el.dataset.sets]: el.value.trim() }); toast('Uloženo'); syncShopify(true);
     } else if (el.dataset.set) {
