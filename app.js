@@ -333,6 +333,94 @@ function packingNeeds(o) {
 }
 const lowStock = () => Store.state.inventory.filter(i => i.qty <= i.min);
 
+/* ============================== SHOPIFY (přes Cloudflare Worker) ============================== */
+const shopSync = { at: 0, err: '', running: false, last: 0 };
+const shopCfg = () => ({ url: (Store.state.settings.shopifyUrl || '').trim().replace(/\/+$/, ''), key: (Store.state.settings.shopifyKey || '').trim() });
+const shopReady = () => { const c = shopCfg(); return !!(c.url && c.key); };
+
+async function shopFetch(path) {
+  const c = shopCfg();
+  const r = await fetch(c.url + path, { headers: { 'X-Dilna-Key': c.key } });
+  if (r.status === 401) throw new Error('Špatný klíč (APP_KEY)');
+  if (!r.ok) throw new Error(`Most odpověděl ${r.status}`);
+  return r;
+}
+async function importPhoto(u) {
+  const name = decodeURIComponent(u.split('/').pop().split('?')[0] || 'fotka.jpg');
+  let blob;
+  try { const r = await fetch(u, { mode: 'cors' }); if (!r.ok) throw new Error(); blob = await r.blob(); }
+  catch { blob = await (await shopFetch(`/img?u=${encodeURIComponent(u)}`)).blob(); }
+  try { const p = await fileToPhoto(blob); p.url = u; p.name = name; return p; }
+  catch {
+    return { src: '', url: u, name, w: 0, h: 0, qc: { ok: false, metrics: { std: 0, lap: 0, mean: 0 }, checks: [
+      { key: 'load', ok: false, label: 'Fotka', value: 'prohlížeč ji neumí zobrazit (asi HEIC z iPhonu)', hint: 'Otevři originál a zkontroluj ručně' }] } };
+  }
+}
+function matchProduct(title) {
+  const P = Store.state.settings.products || DEFAULT_PRODUCTS;
+  const t = title.toLowerCase();
+  return Object.keys(P).find(k => t.includes(k.toLowerCase()) || (k === 'Klíčenka' && /kl[ií][čc]enk/.test(t))) || null;
+}
+async function mapShopifyOrder(so) {
+  const items = []; let gift = false; let giftMessage = '';
+  for (const li of so.line_items) {
+    const props = li.properties.filter(p => !p.name.startsWith('_') && p.value);
+    if (/dárkov|darkov|gift/i.test(li.title)) {
+      gift = true;
+      const msg = props.find(p => !/^https?:/.test(p.value) && !/^k produktu$/i.test(p.name));
+      if (msg) giftMessage = msg.value;
+      continue;
+    }
+    const photos = [];
+    for (const p of props.filter(p => /^https?:\/\//.test(p.value))) photos.push(await importPhoto(p.value));
+    const texts = props.filter(p => /^text/i.test(p.name)).map(p => p.value);
+    const msgProp = props.find(p => /přání|vzkaz|kartič/i.test(p.name));
+    if (msgProp) giftMessage = msgProp.value;
+    const other = props.filter(p => !/^https?:/.test(p.value) && !/^text/i.test(p.name) && p !== msgProp).map(p => `${p.name}: ${p.value}`);
+    items.push({
+      product: matchProduct(li.title) || li.title, variant: li.variant_title, qty: li.quantity,
+      text: texts.join(' / '), photos, approved: false, printed: 0, note: other.join(' · '),
+    });
+  }
+  const ship = so.shipping_lines[0]?.title || '';
+  const method = /ppl/i.test(ship) ? 'PPL' : /z[aá]silk|packeta|z-box/i.test(ship) ? 'Zásilkovna' : (ship || 'Neuvedeno');
+  const pointAttrs = so.note_attributes.filter(a => /z[aá]silk|packeta|v[yý]dej|pickup|point/i.test(a.name) && a.value && !/^\d+$/.test(a.value));
+  const a = so.shipping_address;
+  const addr = [a.name, a.company, a.address1, a.address2, `${a.zip} ${a.city}`.trim()].filter(Boolean).join(', ');
+  const name = `${so.customer.first_name} ${so.customer.last_name}`.trim() || a.name || so.email;
+  return {
+    id: uid(), shopifyId: so.id, number: so.name.replace(/^#/, ''), test: so.test, createdAt: Date.parse(so.created_at) || Date.now(),
+    customer: { name, email: so.email, phone: so.phone },
+    items, gift, giftMessage,
+    shipping: { method, point: pointAttrs.map(x => x.value).join(' · '), address: method === 'Zásilkovna' && pointAttrs.length ? '' : addr },
+    total: Number(so.total_price) || 0, note: so.note, status: 'kontrola', packed: {},
+    log: [{ t: Date.now(), m: `Přišlo ze Shopify (${so.name})${so.test ? ' – testovací' : ''}` }],
+  };
+}
+async function syncShopify(manual = false) {
+  if (!shopReady() || shopSync.running) { if (manual && !shopReady()) toast('Nejdřív vyplň adresu mostu a klíč'); return; }
+  shopSync.running = true;
+  try {
+    const since = Store.state.settings.shopifyCursor || 0;
+    const data = await (await shopFetch(`/orders?since=${since}`)).json();
+    let n = 0; let cursor = since;
+    for (const so of data.orders) {
+      cursor = Math.max(cursor, so.receivedAt);
+      if (Store.state.orders.some(o => o.shopifyId === so.id)) continue;
+      const ord = await mapShopifyOrder(so);
+      await Store.saveOrder(ord); n++;
+    }
+    if (cursor !== since) await Store.saveMeta('settings', { ...clone(Store.state.settings), shopifyCursor: cursor });
+    shopSync.at = Date.now(); shopSync.err = ''; shopSync.last = n;
+    if (n) { toast(n === 1 ? 'Nová objednávka ze Shopify' : `${n} nových objednávek ze Shopify`); document.title = `(${n}) Layvia Dílna`; }
+    else if (manual) toast('Žádné nové objednávky');
+  } catch (e) {
+    shopSync.err = e.message || 'Most není dostupný'; if (manual) toast('Shopify: ' + shopSync.err);
+  } finally { shopSync.running = false; if (parseRoute().name === 'nastaveni') render(true); }
+}
+setInterval(() => syncShopify(), 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { document.title = 'Layvia Dílna'; syncShopify(); } });
+
 /* ============================== UI ZÁKLAD ============================== */
 const app = $('#app');
 let toastT;
@@ -344,7 +432,7 @@ function stepsBar(status) {
   const k = STEP_OF[status] ?? 0;
   return `<div class="steps">${STEPS.map((s, i) => `<div class="${i <= k ? 'done' : ''}"><i></i><span>${s}</span></div>`).join('')}</div>`;
 }
-const thumb = (photo, size = 56) => `<div class="ph" style="width:${size}px;height:${size}px">${photo ? `<img src="${photo.src}" alt="">` : ICON.photo}</div>`;
+const thumb = (photo, size = 56) => `<div class="ph" style="width:${size}px;height:${size}px">${photo?.src ? `<img src="${photo.src}" alt="">` : ICON.photo}</div>`;
 const itemsLabel = o => o.items.map(it => `${it.product}${it.qty > 1 ? ' ×' + it.qty : ''}`).join(' + ') + (o.gift ? ' + dárk. balení' : '');
 const back = (href, txt = 'Zpět') => `<a class="back" href="${href}">${ICON.back}${esc(txt)}</a>`;
 const backupBanner = () => {
@@ -421,7 +509,7 @@ pages.objednavky = (params) => {
   if (params.f) listFilter = params.f;
   const filters = [['vse', 'Vše'], ['kontrola', 'Kontrola'], ['tisk', 'Tisk'], ['baleni', 'Balení'], ['odeslano', 'Odesláno']];
   return `
-  ${pageHead('Objednávky', plusBtn)}
+  ${pageHead('Objednávky', `${shopReady() ? `<button class="btn ghost sm" data-act="shopsync" title="Stáhnout nové objednávky ze Shopify">↻ Shopify</button>` : ''}${plusBtn}`)}
   <div class="toolbar">
     <label class="search">${ICON.search}<input id="q" type="search" placeholder="Hledat číslo, jméno, e-mail…  ( / )" value="${esc(listQuery)}"></label>
     <div class="filters">${filters.map(([k, l]) => `<button data-act="filter" data-f="${k}" class="${listFilter === k ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -451,7 +539,7 @@ pages.o = ([id]) => {
         return `<a class="card tight hover" href="#/kontrola/${o.id}/${i}">
           <div class="row">${thumb(it.photos[0], 88)}
             <div class="grow col" style="gap:4px"><b>${esc(it.product)}${it.qty > 1 ? ' ×' + it.qty : ''}</b>
-              <div class="sub">${it.text ? `Text: „${esc(it.text)}“` : 'Bez textu'}</div>
+              <div class="sub">${it.variant ? esc(it.variant) + ' · ' : ''}${it.text ? `Text: „${esc(it.text)}“` : 'Bez textu'}${it.note ? ' · ' + esc(it.note) : ''}</div>
               <div class="row" style="gap:6px;flex-wrap:wrap">
                 ${it.approved ? chip('schváleno', 'on') : (qcOk && tc.ok ? chip('fotka OK') : chip('problém', 'warn'))}
                 ${it.printed ? chip(`vytištěno ${it.printed}/${it.qty}`) : ''}
@@ -487,7 +575,9 @@ pages.kontrola = ([id, idx]) => {
   ${pageHead('Kontrola fotky', `<span class="sub">položka ${i + 1}/${o.items.length}</span>`)}
   <div class="layout">
     <div class="col">
-      <div class="ph photo-big">${ph ? `<a href="${ph.src}" target="_blank" rel="noopener"><img src="${ph.src}" alt=""></a>` : ICON.photo}</div>
+      <div class="ph photo-big">${ph?.src ? `<a href="${ph.url || ph.src}" target="_blank" rel="noopener"><img src="${ph.src}" alt=""></a>` : ICON.photo}</div>
+      ${ph?.url ? `<a class="btn ghost sm" href="${esc(ph.url)}" target="_blank" rel="noopener">Otevřít originál fotky (${ph.w ? `${ph.w}×${ph.h}px` : 'ze Shopify'})</a>` : ''}
+      ${it.note ? `<div class="card tight"><span class="label">Další údaje</span><div class="sub">${esc(it.note)}</div></div>` : ''}
       ${o.items.length > 1 ? `<div class="row between">${i > 0 ? `<a class="back" href="#/kontrola/${o.id}/${i - 1}">← Předchozí</a>` : '<span></span>'}${i < o.items.length - 1 ? `<a class="back" href="#/kontrola/${o.id}/${i + 1}">Další →</a>` : ''}</div>` : ''}
     </div>
     <div class="col">
@@ -647,13 +737,19 @@ pages.nastaveni = () => {
         <div class="sub small">Hodnoty jsou odhad – po prvních tiscích je přepiš podle Bambu Studia.</div>
       </div>
       <div class="card">
-        <span class="label">Připojení</span>
-        <div class="listrow"><span>Shopify</span>${chip('ručně')}</div>
-        <div class="listrow"><span>Tiskárna A1</span>${chip('simulace')}</div>
+        <div class="row between"><span class="label">Shopify</span>${!shopReady() ? chip('nepřipojeno') : shopSync.err ? chip('chyba', 'warn') : shopSync.at ? chip('připojeno', 'on') : chip('čeká')}</div>
+        <label class="field">Adresa mostu (Cloudflare Worker)<input data-sets="shopifyUrl" value="${esc(s.shopifyUrl || '')}" placeholder="https://layvia-most.tvojejmeno.workers.dev"></label>
+        <label class="field">Klíč appky (APP_KEY)<input type="password" data-sets="shopifyKey" value="${esc(s.shopifyKey || '')}" autocomplete="off"></label>
+        ${shopSync.err ? `<div class="sub bad-t">${esc(shopSync.err)}</div>` : shopSync.at ? `<div class="sub">Naposledy zkontrolováno ${fmtTime(shopSync.at)} · appka se ptá každou minutu, když je otevřená.</div>` : ''}
+        <button class="btn ghost" data-act="shopsync">Zkontrolovat nové objednávky</button>
+      </div>
+      <div class="card">
+        <span class="label">Tiskárna</span>
+        <div class="listrow"><span>Bambu A1</span>${chip('simulace')}</div>
       </div>
     </div>
   </div>
-  <div class="sub small" style="text-align:center">Layvia Dílna · v1.2</div>`;
+  <div class="sub small" style="text-align:center">Layvia Dílna · v1.3</div>`;
 };
 
 const newDraft = () => ({ number: '', test: true, giftMessage: '', name: '', email: '', phone: '', method: 'Zásilkovna', point: '', address: '', gift: false, note: '', total: '', items: [{ product: 'Classic', qty: 1, text: '', photos: [] }] });
@@ -873,6 +969,7 @@ document.addEventListener('click', async e => {
           <a class="btn ghost" href="${gmail}" target="_blank" rel="noopener">Otevřít v Gmailu</a></div>`);
         break;
       }
+      case 'shopsync': await syncShopify(true); render(true); break;
       case 'copy': await copyText(window._mail?.[el.dataset.k] || ''); break;
       case 'qty': await adjustStock({ [id]: Number(el.dataset.d) }); break;
       case 'additem': case 'edititem': {
@@ -942,6 +1039,8 @@ document.addEventListener('change', async e => {
       toast('Záloha nahrána'); render(true);
     } else if (el.id === 'simspeed') {
       await Store.saveMeta('settings', { ...clone(Store.state.settings), simSpeed: Number(el.value) });
+    } else if (el.dataset.sets) {
+      await Store.saveMeta('settings', { ...clone(Store.state.settings), [el.dataset.sets]: el.value.trim() }); toast('Uloženo'); syncShopify(true);
     } else if (el.dataset.set) {
       await Store.saveMeta('settings', { ...clone(Store.state.settings), [el.dataset.set]: Number(el.value) }); toast('Uloženo');
     } else if (el.dataset.prod) {
@@ -974,5 +1073,5 @@ document.addEventListener('change', e => {
 /* ============================== START ============================== */
 Store.on(() => { render(); finishPrintIfDone(); });
 render(true);
-Store.init().then(() => render(true)).catch(err => { console.error(err); app.innerHTML = `<div class="card warn">Nepodařilo se spustit: ${esc(err.message)}</div>`; });
+Store.init().then(() => { render(true); syncShopify(); }).catch(err => { console.error(err); app.innerHTML = `<div class="card warn">Nepodařilo se spustit: ${esc(err.message)}</div>`; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
