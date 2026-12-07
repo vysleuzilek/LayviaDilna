@@ -1,0 +1,1504 @@
+{
+  "produkty": [
+    {
+      "produkt": "Válec Japandi",
+      "varianta": "S / Autopilot",
+      "dily": [
+        {
+          "soubor": "valec-S-plast.stl",
+          "nazev": "Plášť S",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-S-zasobnik.stl",
+          "nazev": "Zásobník na vodu S",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-S-sitko.stl",
+          "nazev": "Sítko s knoty S",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-S-trubicka.stl",
+          "nazev": "Trubička na vodu S",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Válec Japandi",
+      "varianta": "S / Classic",
+      "dily": [
+        {
+          "soubor": "valec-S-classic.stl",
+          "nazev": "Květináč Classic S",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-S-podtacek.stl",
+          "nazev": "Podtácek S",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Válec Japandi",
+      "varianta": "M / Autopilot",
+      "dily": [
+        {
+          "soubor": "valec-M-plast.stl",
+          "nazev": "Plášť M",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-M-zasobnik.stl",
+          "nazev": "Zásobník na vodu M",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-M-sitko.stl",
+          "nazev": "Sítko s knoty M",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-M-trubicka.stl",
+          "nazev": "Trubička na vodu M",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Válec Japandi",
+      "varianta": "M / Classic",
+      "dily": [
+        {
+          "soubor": "valec-M-classic.stl",
+          "nazev": "Květináč Classic M",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-M-podtacek.stl",
+          "nazev": "Podtácek M",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Válec Japandi",
+      "varianta": "L / Autopilot",
+      "dily": [
+        {
+          "soubor": "valec-L-plast.stl",
+          "nazev": "Plášť L",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-L-zasobnik.stl",
+          "nazev": "Zásobník na vodu L",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-L-sitko.stl",
+          "nazev": "Sítko s knoty L",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-L-trubicka.stl",
+          "nazev": "Trubička na vodu L",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Válec Japandi",
+      "varianta": "L / Classic",
+      "dily": [
+        {
+          "soubor": "valec-L-classic.stl",
+          "nazev": "Květináč Classic L",
+          "kusu": 1
+        },
+        {
+          "soubor": "valec-L-podtacek.stl",
+          "nazev": "Podtácek L",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Kostka Japandi",
+      "varianta": "S / Autopilot",
+      "dily": [
+        {
+          "soubor": "kostka-S-plast.stl",
+          "nazev": "Plášť Kostka S",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-S-zasobnik.stl",
+          "nazev": "Zásobník na vodu Kostka S",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-S-sitko.stl",
+          "nazev": "Sítko s knoty Kostka S",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-S-trubicka.stl",
+          "nazev": "Trubička na vodu Kostka S",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Kostka Japandi",
+      "varianta": "S / Classic",
+      "dily": [
+        {
+          "soubor": "kostka-S-classic.stl",
+          "nazev": "Květináč Classic Kostka S",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-S-podtacek.stl",
+          "nazev": "Podtácek Kostka S",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Kostka Japandi",
+      "varianta": "M / Autopilot",
+      "dily": [
+        {
+          "soubor": "kostka-M-plast.stl",
+          "nazev": "Plášť Kostka M",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-M-zasobnik.stl",
+          "nazev": "Zásobník na vodu Kostka M",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-M-sitko.stl",
+          "nazev": "Sítko s knoty Kostka M",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-M-trubicka.stl",
+          "nazev": "Trubička na vodu Kostka M",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Kostka Japandi",
+      "varianta": "M / Classic",
+      "dily": [
+        {
+          "soubor": "kostka-M-classic.stl",
+          "nazev": "Květináč Classic Kostka M",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-M-podtacek.stl",
+          "nazev": "Podtácek Kostka M",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Kostka Japandi",
+      "varianta": "L / Autopilot",
+      "dily": [
+        {
+          "soubor": "kostka-L-plast.stl",
+          "nazev": "Plášť Kostka L",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-L-zasobnik.stl",
+          "nazev": "Zásobník na vodu Kostka L",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-L-sitko.stl",
+          "nazev": "Sítko s knoty Kostka L",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-L-trubicka.stl",
+          "nazev": "Trubička na vodu Kostka L",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Kostka Japandi",
+      "varianta": "L / Classic",
+      "dily": [
+        {
+          "soubor": "kostka-L-classic.stl",
+          "nazev": "Květináč Classic Kostka L",
+          "kusu": 1
+        },
+        {
+          "soubor": "kostka-L-podtacek.stl",
+          "nazev": "Podtácek Kostka L",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Truhlík Japandi",
+      "varianta": "Malý / Autopilot",
+      "dily": [
+        {
+          "soubor": "truhlik-maly-plast.stl",
+          "nazev": "Plášť Truhlík Malý",
+          "kusu": 1
+        },
+        {
+          "soubor": "truhlik-maly-zasobnik.stl",
+          "nazev": "Zásobník na vodu Truhlík Malý",
+          "kusu": 1
+        },
+        {
+          "soubor": "truhlik-maly-sitko.stl",
+          "nazev": "Sítko s knoty Truhlík Malý",
+          "kusu": 1
+        },
+        {
+          "soubor": "truhlik-maly-trubicka.stl",
+          "nazev": "Trubička na vodu Truhlík Malý",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Truhlík Japandi",
+      "varianta": "Malý / Classic",
+      "dily": [
+        {
+          "soubor": "truhlik-maly-classic.stl",
+          "nazev": "Květináč Classic Truhlík Malý",
+          "kusu": 1
+        },
+        {
+          "soubor": "truhlik-maly-podtacek.stl",
+          "nazev": "Podtácek Truhlík Malý",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Truhlík Japandi",
+      "varianta": "Velký / Autopilot",
+      "dily": [
+        {
+          "soubor": "truhlik-velky-plast.stl",
+          "nazev": "Plášť Truhlík Velký",
+          "kusu": 1
+        },
+        {
+          "soubor": "truhlik-velky-zasobnik.stl",
+          "nazev": "Zásobník na vodu Truhlík Velký",
+          "kusu": 1
+        },
+        {
+          "soubor": "truhlik-velky-sitko.stl",
+          "nazev": "Sítko s knoty Truhlík Velký",
+          "kusu": 1
+        },
+        {
+          "soubor": "truhlik-velky-trubicka.stl",
+          "nazev": "Trubička na vodu Truhlík Velký",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Truhlík Japandi",
+      "varianta": "Velký / Classic",
+      "dily": [
+        {
+          "soubor": "truhlik-velky-classic.stl",
+          "nazev": "Květináč Classic Truhlík Velký",
+          "kusu": 1
+        },
+        {
+          "soubor": "truhlik-velky-podtacek.stl",
+          "nazev": "Podtácek Truhlík Velký",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Závěsný Japandi",
+      "varianta": "Půlkulatý / S",
+      "dily": [
+        {
+          "soubor": "zavesny-pulkulaty-S.stl",
+          "nazev": "Závěsný Půlkulatý S",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Závěsný Japandi",
+      "varianta": "Půlkulatý / M",
+      "dily": [
+        {
+          "soubor": "zavesny-pulkulaty-M.stl",
+          "nazev": "Závěsný Půlkulatý M",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Závěsný Japandi",
+      "varianta": "Hranatý / S",
+      "dily": [
+        {
+          "soubor": "zavesny-hranaty-S.stl",
+          "nazev": "Závěsný Hranatý S",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Závěsný Japandi",
+      "varianta": "Hranatý / M",
+      "dily": [
+        {
+          "soubor": "zavesny-hranaty-M.stl",
+          "nazev": "Závěsný Hranatý M",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Stojan na nožičkách",
+      "varianta": "S",
+      "dily": [
+        {
+          "soubor": "stojan-S.stl",
+          "nazev": "Stojan na nožičkách S",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Držák na zeď",
+      "varianta": "S",
+      "dily": [
+        {
+          "soubor": "drzak-S.stl",
+          "nazev": "Držák na zeď S",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Stojan pro Kostku",
+      "varianta": "S",
+      "dily": [
+        {
+          "soubor": "stojan-kostka-S.stl",
+          "nazev": "Stojan pro Kostku S",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Držák na zeď pro Kostku",
+      "varianta": "S",
+      "dily": [
+        {
+          "soubor": "drzak-kostka-S.stl",
+          "nazev": "Držák na zeď pro Kostku S",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Stojan na nožičkách",
+      "varianta": "M",
+      "dily": [
+        {
+          "soubor": "stojan-M.stl",
+          "nazev": "Stojan na nožičkách M",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Držák na zeď",
+      "varianta": "M",
+      "dily": [
+        {
+          "soubor": "drzak-M.stl",
+          "nazev": "Držák na zeď M",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Stojan pro Kostku",
+      "varianta": "M",
+      "dily": [
+        {
+          "soubor": "stojan-kostka-M.stl",
+          "nazev": "Stojan pro Kostku M",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Držák na zeď pro Kostku",
+      "varianta": "M",
+      "dily": [
+        {
+          "soubor": "drzak-kostka-M.stl",
+          "nazev": "Držák na zeď pro Kostku M",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Stojan na nožičkách",
+      "varianta": "L",
+      "dily": [
+        {
+          "soubor": "stojan-L.stl",
+          "nazev": "Stojan na nožičkách L",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Držák na zeď",
+      "varianta": "L",
+      "dily": [
+        {
+          "soubor": "drzak-L.stl",
+          "nazev": "Držák na zeď L",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Stojan pro Kostku",
+      "varianta": "L",
+      "dily": [
+        {
+          "soubor": "stojan-kostka-L.stl",
+          "nazev": "Stojan pro Kostku L",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Držák na zeď pro Kostku",
+      "varianta": "L",
+      "dily": [
+        {
+          "soubor": "drzak-kostka-L.stl",
+          "nazev": "Držák na zeď pro Kostku L",
+          "kusu": 1
+        }
+      ]
+    },
+    {
+      "produkt": "Zápichy na bylinky",
+      "varianta": "Sada 3 ks",
+      "dily": [
+        {
+          "soubor": "zapich-bylinky.stl",
+          "nazev": "Zápich na bylinky (nápis podle objednávky)",
+          "kusu": 3
+        }
+      ]
+    }
+  ],
+  "modely": [
+    {
+      "soubor": "valec-S-plast.stl",
+      "nazev": "Plášť S",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø104 × 80",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "otevřeným spodkem na podložku, zaoblené sloupky nahoru",
+      "odhad_cas": "6 h",
+      "odhad_gramy": 83,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Vnitřní lem pro sítko je odstupňovaný – bez podpěr."
+    },
+    {
+      "soubor": "valec-S-zasobnik.stl",
+      "nazev": "Zásobník na vodu S",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø104 × 43",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "4.5 h",
+      "odhad_gramy": 65,
+      "poznamka": "Vodotěsný díl – po prvním tisku otestovat vodou. Kdyby prosakoval: 5 stěn nebo +5 °C."
+    },
+    {
+      "soubor": "valec-S-sitko.stl",
+      "nazev": "Sítko s knoty S",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø84 × 45",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "horní plochou na podložku, košíčky nahoru (STL už je otočené)",
+      "odhad_cas": "1.5 h",
+      "odhad_gramy": 22,
+      "poznamka": "Do košíčků se vkládá knot (bavlněná šňůra)."
+    },
+    {
+      "soubor": "valec-S-trubicka.stl",
+      "nazev": "Trubička na vodu S",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø26 × 137",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "nastojato, rozšířeným koncem nahoru",
+      "odhad_cas": "50 min",
+      "odhad_gramy": 12,
+      "poznamka": "Vysoký úzký díl: vnější límec (brim) 5 mm."
+    },
+    {
+      "soubor": "valec-S-classic.stl",
+      "nazev": "Květináč Classic S",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø104 × 115",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "9.5 h",
+      "odhad_gramy": 130,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Dno s odtokovými otvory Ø6 mm."
+    },
+    {
+      "soubor": "valec-S-podtacek.stl",
+      "nazev": "Podtácek S",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø111 × 15",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "3 h",
+      "odhad_gramy": 39,
+      "poznamka": "Uvnitř 4 nožky 2,5 mm – květináč stojí nad vodou."
+    },
+    {
+      "soubor": "valec-M-plast.stl",
+      "nazev": "Plášť M",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø130 × 105",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "otevřeným spodkem na podložku, zaoblené sloupky nahoru",
+      "odhad_cas": "10 h",
+      "odhad_gramy": 137,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Vnitřní lem pro sítko je odstupňovaný – bez podpěr."
+    },
+    {
+      "soubor": "valec-M-zasobnik.stl",
+      "nazev": "Zásobník na vodu M",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø130 × 48",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "7 h",
+      "odhad_gramy": 96,
+      "poznamka": "Vodotěsný díl – po prvním tisku otestovat vodou. Kdyby prosakoval: 5 stěn nebo +5 °C."
+    },
+    {
+      "soubor": "valec-M-sitko.stl",
+      "nazev": "Sítko s knoty M",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø110 × 53",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "horní plochou na podložku, košíčky nahoru (STL už je otočené)",
+      "odhad_cas": "2.5 h",
+      "odhad_gramy": 36,
+      "poznamka": "Do košíčků se vkládá knot (bavlněná šňůra)."
+    },
+    {
+      "soubor": "valec-M-trubicka.stl",
+      "nazev": "Trubička na vodu M",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø26 × 167",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "nastojato, rozšířeným koncem nahoru",
+      "odhad_cas": "1 h",
+      "odhad_gramy": 15,
+      "poznamka": "Vysoký úzký díl: vnější límec (brim) 5 mm."
+    },
+    {
+      "soubor": "valec-M-classic.stl",
+      "nazev": "Květináč Classic M",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø130 × 145",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "15 h",
+      "odhad_gramy": 211,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Dno s odtokovými otvory Ø6 mm."
+    },
+    {
+      "soubor": "valec-M-podtacek.stl",
+      "nazev": "Podtácek M",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø137 × 15",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "4 h",
+      "odhad_gramy": 55,
+      "poznamka": "Uvnitř 4 nožky 2,5 mm – květináč stojí nad vodou."
+    },
+    {
+      "soubor": "valec-L-plast.stl",
+      "nazev": "Plášť L",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø156 × 129",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "otevřeným spodkem na podložku, zaoblené sloupky nahoru",
+      "odhad_cas": "14.5 h",
+      "odhad_gramy": 204,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Vnitřní lem pro sítko je odstupňovaný – bez podpěr."
+    },
+    {
+      "soubor": "valec-L-zasobnik.stl",
+      "nazev": "Zásobník na vodu L",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø156 × 54",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "10 h",
+      "odhad_gramy": 137,
+      "poznamka": "Vodotěsný díl – po prvním tisku otestovat vodou. Kdyby prosakoval: 5 stěn nebo +5 °C."
+    },
+    {
+      "soubor": "valec-L-sitko.stl",
+      "nazev": "Sítko s knoty L",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø136 × 62",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "horní plochou na podložku, košíčky nahoru (STL už je otočené)",
+      "odhad_cas": "3.5 h",
+      "odhad_gramy": 52,
+      "poznamka": "Do košíčků se vkládá knot (bavlněná šňůra)."
+    },
+    {
+      "soubor": "valec-L-trubicka.stl",
+      "nazev": "Trubička na vodu L",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø26 × 197",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "nastojato, rozšířeným koncem nahoru",
+      "odhad_cas": "1.5 h",
+      "odhad_gramy": 18,
+      "poznamka": "Vysoký úzký díl: vnější límec (brim) 5 mm."
+    },
+    {
+      "soubor": "valec-L-classic.stl",
+      "nazev": "Květináč Classic L",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø156 × 175",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "22 h",
+      "odhad_gramy": 311,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Dno s odtokovými otvory Ø6 mm."
+    },
+    {
+      "soubor": "valec-L-podtacek.stl",
+      "nazev": "Podtácek L",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø163 × 15",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "5 h",
+      "odhad_gramy": 73,
+      "poznamka": "Uvnitř 4 nožky 2,5 mm – květináč stojí nad vodou."
+    },
+    {
+      "soubor": "kostka-S-plast.stl",
+      "nazev": "Plášť Kostka S",
+      "stav": "hotovo",
+      "rozmery_mm": "110 × 110 × 84",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "otevřeným spodkem na podložku, zaoblené sloupky nahoru",
+      "odhad_cas": "8.5 h",
+      "odhad_gramy": 122,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Vnitřní lem pro sítko je odstupňovaný – bez podpěr."
+    },
+    {
+      "soubor": "kostka-S-zasobnik.stl",
+      "nazev": "Zásobník na vodu Kostka S",
+      "stav": "hotovo",
+      "rozmery_mm": "110 × 110 × 44",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "7 h",
+      "odhad_gramy": 96,
+      "poznamka": "Vodotěsný díl – po prvním tisku otestovat vodou. Kdyby prosakoval: 5 stěn nebo +5 °C."
+    },
+    {
+      "soubor": "kostka-S-sitko.stl",
+      "nazev": "Sítko s knoty Kostka S",
+      "stav": "hotovo",
+      "rozmery_mm": "90 × 90 × 46",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "horní plochou na podložku, košíčky nahoru (STL už je otočené)",
+      "odhad_cas": "2 h",
+      "odhad_gramy": 29,
+      "poznamka": "Do košíčků se vkládá knot (bavlněná šňůra)."
+    },
+    {
+      "soubor": "kostka-S-trubicka.stl",
+      "nazev": "Trubička na vodu Kostka S",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø26 × 142",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "nastojato, rozšířeným koncem nahoru",
+      "odhad_cas": "55 min",
+      "odhad_gramy": 13,
+      "poznamka": "Vysoký úzký díl: vnější límec (brim) 5 mm."
+    },
+    {
+      "soubor": "kostka-S-classic.stl",
+      "nazev": "Květináč Classic Kostka S",
+      "stav": "hotovo",
+      "rozmery_mm": "110 × 110 × 120",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "13.5 h",
+      "odhad_gramy": 190,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Dno s odtokovými otvory Ø6 mm."
+    },
+    {
+      "soubor": "kostka-S-podtacek.stl",
+      "nazev": "Podtácek Kostka S",
+      "stav": "hotovo",
+      "rozmery_mm": "117 × 117 × 15",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "3.5 h",
+      "odhad_gramy": 52,
+      "poznamka": "Uvnitř 4 nožky 2,5 mm – květináč stojí nad vodou."
+    },
+    {
+      "soubor": "kostka-M-plast.stl",
+      "nazev": "Plášť Kostka M",
+      "stav": "hotovo",
+      "rozmery_mm": "140 × 140 × 98",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "otevřeným spodkem na podložku, zaoblené sloupky nahoru",
+      "odhad_cas": "13 h",
+      "odhad_gramy": 182,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Vnitřní lem pro sítko je odstupňovaný – bez podpěr."
+    },
+    {
+      "soubor": "kostka-M-zasobnik.stl",
+      "nazev": "Zásobník na vodu Kostka M",
+      "stav": "hotovo",
+      "rozmery_mm": "140 × 140 × 50",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "10.5 h",
+      "odhad_gramy": 145,
+      "poznamka": "Vodotěsný díl – po prvním tisku otestovat vodou. Kdyby prosakoval: 5 stěn nebo +5 °C."
+    },
+    {
+      "soubor": "kostka-M-sitko.stl",
+      "nazev": "Sítko s knoty Kostka M",
+      "stav": "hotovo",
+      "rozmery_mm": "120 × 120 × 55",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "horní plochou na podložku, košíčky nahoru (STL už je otočené)",
+      "odhad_cas": "3.5 h",
+      "odhad_gramy": 49,
+      "poznamka": "Do košíčků se vkládá knot (bavlněná šňůra)."
+    },
+    {
+      "soubor": "kostka-M-trubicka.stl",
+      "nazev": "Trubička na vodu Kostka M",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø26 × 162",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "nastojato, rozšířeným koncem nahoru",
+      "odhad_cas": "1 h",
+      "odhad_gramy": 15,
+      "poznamka": "Vysoký úzký díl: vnější límec (brim) 5 mm."
+    },
+    {
+      "soubor": "kostka-M-classic.stl",
+      "nazev": "Květináč Classic Kostka M",
+      "stav": "hotovo",
+      "rozmery_mm": "140 × 140 × 140",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "21 h",
+      "odhad_gramy": 292,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Dno s odtokovými otvory Ø6 mm."
+    },
+    {
+      "soubor": "kostka-M-podtacek.stl",
+      "nazev": "Podtácek Kostka M",
+      "stav": "hotovo",
+      "rozmery_mm": "147 × 147 × 15",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "5.5 h",
+      "odhad_gramy": 77,
+      "poznamka": "Uvnitř 4 nožky 2,5 mm – květináč stojí nad vodou."
+    },
+    {
+      "soubor": "kostka-L-plast.stl",
+      "nazev": "Plášť Kostka L",
+      "stav": "hotovo",
+      "rozmery_mm": "170 × 170 × 120",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "otevřeným spodkem na podložku, zaoblené sloupky nahoru",
+      "odhad_cas": "19.5 h",
+      "odhad_gramy": 270,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Vnitřní lem pro sítko je odstupňovaný – bez podpěr."
+    },
+    {
+      "soubor": "kostka-L-zasobnik.stl",
+      "nazev": "Zásobník na vodu Kostka L",
+      "stav": "hotovo",
+      "rozmery_mm": "170 × 170 × 58",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "15 h",
+      "odhad_gramy": 208,
+      "poznamka": "Vodotěsný díl – po prvním tisku otestovat vodou. Kdyby prosakoval: 5 stěn nebo +5 °C."
+    },
+    {
+      "soubor": "kostka-L-sitko.stl",
+      "nazev": "Sítko s knoty Kostka L",
+      "stav": "hotovo",
+      "rozmery_mm": "150 × 150 × 66",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "horní plochou na podložku, košíčky nahoru (STL už je otočené)",
+      "odhad_cas": "5.5 h",
+      "odhad_gramy": 74,
+      "poznamka": "Do košíčků se vkládá knot (bavlněná šňůra)."
+    },
+    {
+      "soubor": "kostka-L-trubicka.stl",
+      "nazev": "Trubička na vodu Kostka L",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø26 × 192",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "nastojato, rozšířeným koncem nahoru",
+      "odhad_cas": "1 h",
+      "odhad_gramy": 17,
+      "poznamka": "Vysoký úzký díl: vnější límec (brim) 5 mm."
+    },
+    {
+      "soubor": "kostka-L-classic.stl",
+      "nazev": "Květináč Classic Kostka L",
+      "stav": "hotovo",
+      "rozmery_mm": "170 × 170 × 170",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "31 h",
+      "odhad_gramy": 436,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Dno s odtokovými otvory Ø6 mm."
+    },
+    {
+      "soubor": "kostka-L-podtacek.stl",
+      "nazev": "Podtácek Kostka L",
+      "stav": "hotovo",
+      "rozmery_mm": "177 × 177 × 15",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "7.5 h",
+      "odhad_gramy": 107,
+      "poznamka": "Uvnitř 4 nožky 2,5 mm – květináč stojí nad vodou."
+    },
+    {
+      "soubor": "truhlik-maly-plast.stl",
+      "nazev": "Plášť Truhlík Malý",
+      "stav": "hotovo",
+      "rozmery_mm": "180 × 80 × 55",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "otevřeným spodkem na podložku, zaoblené sloupky nahoru",
+      "odhad_cas": "7 h",
+      "odhad_gramy": 99,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Vnitřní lem pro sítko je odstupňovaný – bez podpěr."
+    },
+    {
+      "soubor": "truhlik-maly-zasobnik.stl",
+      "nazev": "Zásobník na vodu Truhlík Malý",
+      "stav": "hotovo",
+      "rozmery_mm": "180 × 80 × 38",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "7.5 h",
+      "odhad_gramy": 105,
+      "poznamka": "Vodotěsný díl – po prvním tisku otestovat vodou. Kdyby prosakoval: 5 stěn nebo +5 °C."
+    },
+    {
+      "soubor": "truhlik-maly-sitko.stl",
+      "nazev": "Sítko s knoty Truhlík Malý",
+      "stav": "hotovo",
+      "rozmery_mm": "160 × 60 × 41",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "horní plochou na podložku, košíčky nahoru (STL už je otočené)",
+      "odhad_cas": "2.5 h",
+      "odhad_gramy": 32,
+      "poznamka": "Do košíčků se vkládá knot (bavlněná šňůra)."
+    },
+    {
+      "soubor": "truhlik-maly-trubicka.stl",
+      "nazev": "Trubička na vodu Truhlík Malý",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø26 × 107",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "nastojato, rozšířeným koncem nahoru",
+      "odhad_cas": "45 min",
+      "odhad_gramy": 10,
+      "poznamka": "Vysoký úzký díl: vnější límec (brim) 5 mm."
+    },
+    {
+      "soubor": "truhlik-maly-classic.stl",
+      "nazev": "Květináč Classic Truhlík Malý",
+      "stav": "hotovo",
+      "rozmery_mm": "180 × 80 × 85",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "12 h",
+      "odhad_gramy": 170,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Dno s odtokovými otvory Ø6 mm."
+    },
+    {
+      "soubor": "truhlik-maly-podtacek.stl",
+      "nazev": "Podtácek Truhlík Malý",
+      "stav": "hotovo",
+      "rozmery_mm": "187 × 87 × 15",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "4.5 h",
+      "odhad_gramy": 62,
+      "poznamka": "Uvnitř 4 nožky 2,5 mm – květináč stojí nad vodou."
+    },
+    {
+      "soubor": "truhlik-velky-plast.stl",
+      "nazev": "Plášť Truhlík Velký",
+      "stav": "hotovo",
+      "rozmery_mm": "250 × 80 × 55",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "otevřeným spodkem na podložku, zaoblené sloupky nahoru",
+      "odhad_cas": "9 h",
+      "odhad_gramy": 129,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Vnitřní lem pro sítko je odstupňovaný – bez podpěr. Délka 250 mm: na podložku se vejde jen bez límce, případně natočit diagonálně."
+    },
+    {
+      "soubor": "truhlik-velky-zasobnik.stl",
+      "nazev": "Zásobník na vodu Truhlík Velký",
+      "stav": "hotovo",
+      "rozmery_mm": "250 × 80 × 38",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "10 h",
+      "odhad_gramy": 140,
+      "poznamka": "Vodotěsný díl – po prvním tisku otestovat vodou. Kdyby prosakoval: 5 stěn nebo +5 °C. Délka 250 mm: na podložku se vejde jen bez límce, případně natočit diagonálně."
+    },
+    {
+      "soubor": "truhlik-velky-sitko.stl",
+      "nazev": "Sítko s knoty Truhlík Velký",
+      "stav": "hotovo",
+      "rozmery_mm": "230 × 60 × 41",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "horní plochou na podložku, košíčky nahoru (STL už je otočené)",
+      "odhad_cas": "3.5 h",
+      "odhad_gramy": 47,
+      "poznamka": "Do košíčků se vkládá knot (bavlněná šňůra). Délka 250 mm: na podložku se vejde jen bez límce, případně natočit diagonálně."
+    },
+    {
+      "soubor": "truhlik-velky-trubicka.stl",
+      "nazev": "Trubička na vodu Truhlík Velký",
+      "stav": "hotovo",
+      "rozmery_mm": "Ø26 × 107",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "nastojato, rozšířeným koncem nahoru",
+      "odhad_cas": "45 min",
+      "odhad_gramy": 10,
+      "poznamka": "Vysoký úzký díl: vnější límec (brim) 5 mm."
+    },
+    {
+      "soubor": "truhlik-velky-classic.stl",
+      "nazev": "Květináč Classic Truhlík Velký",
+      "stav": "hotovo",
+      "rozmery_mm": "250 × 80 × 85",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "16 h",
+      "odhad_gramy": 225,
+      "poznamka": "Stěna 1,6 mm: 4 stěny = plný průřez, výplň se neuplatní. Dno s odtokovými otvory Ø6 mm. Délka 250 mm: na podložku se vejde jen bez límce, případně natočit diagonálně."
+    },
+    {
+      "soubor": "truhlik-velky-podtacek.stl",
+      "nazev": "Podtácek Truhlík Velký",
+      "stav": "hotovo",
+      "rozmery_mm": "257 × 87 × 15",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů",
+      "odhad_cas": "6 h",
+      "odhad_gramy": 83,
+      "poznamka": "Uvnitř 4 nožky 2,5 mm – květináč stojí nad vodou. Délka 257 mm: na podložku jen natočený diagonálně (Bambu Studio → Rotate 45°)."
+    },
+    {
+      "soubor": "zavesny-pulkulaty-S.stl",
+      "nazev": "Závěsný Půlkulatý S",
+      "stav": "hotovo",
+      "rozmery_mm": "110 × 59 × 100",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů, rovná záda svisle",
+      "odhad_cas": "8.5 h",
+      "odhad_gramy": 119,
+      "poznamka": "Bez odtoku. Na zádech 2 klíčové dírky pro vruty s hlavou do Ø9 mm (doporučeno 4 × 30 mm), rozteč 55 mm. Dutinu klíčové dírky slicer přemostí, podpěry nejsou potřeba."
+    },
+    {
+      "soubor": "zavesny-pulkulaty-M.stl",
+      "nazev": "Závěsný Půlkulatý M",
+      "stav": "hotovo",
+      "rozmery_mm": "140 × 74 × 125",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů, rovná záda svisle",
+      "odhad_cas": "14 h",
+      "odhad_gramy": 194,
+      "poznamka": "Bez odtoku. Na zádech 2 klíčové dírky pro vruty s hlavou do Ø9 mm (doporučeno 4 × 30 mm), rozteč 70 mm. Dutinu klíčové dírky slicer přemostí, podpěry nejsou potřeba."
+    },
+    {
+      "soubor": "zavesny-hranaty-S.stl",
+      "nazev": "Závěsný Hranatý S",
+      "stav": "hotovo",
+      "rozmery_mm": "110 × 59 × 100",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů, rovná záda svisle",
+      "odhad_cas": "10 h",
+      "odhad_gramy": 138,
+      "poznamka": "Bez odtoku. Na zádech 2 klíčové dírky pro vruty s hlavou do Ø9 mm (doporučeno 4 × 30 mm), rozteč 55 mm. Dutinu klíčové dírky slicer přemostí, podpěry nejsou potřeba."
+    },
+    {
+      "soubor": "zavesny-hranaty-M.stl",
+      "nazev": "Závěsný Hranatý M",
+      "stav": "hotovo",
+      "rozmery_mm": "140 × 74 × 125",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 15,
+      "podpery": "ne",
+      "orientace": "dnem dolů, rovná záda svisle",
+      "odhad_cas": "16 h",
+      "odhad_gramy": 225,
+      "poznamka": "Bez odtoku. Na zádech 2 klíčové dírky pro vruty s hlavou do Ø9 mm (doporučeno 4 × 30 mm), rozteč 70 mm. Dutinu klíčové dírky slicer přemostí, podpěry nejsou potřeba."
+    },
+    {
+      "soubor": "stojan-S.stl",
+      "nazev": "Stojan na nožičkách S",
+      "stav": "hotovo",
+      "rozmery_mm": "114 × 117 × 110",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 25,
+      "podpery": "ne",
+      "orientace": "kroužkem na podložku, nohy nahoru (STL už je otočené)",
+      "odhad_cas": "4.5 h",
+      "odhad_gramy": 63,
+      "poznamka": "V použití se otočí – květináč sedí na zkoseném lemu uvnitř kroužku. Nohy Ø10 mm."
+    },
+    {
+      "soubor": "drzak-S.stl",
+      "nazev": "Držák na zeď S",
+      "stav": "hotovo",
+      "rozmery_mm": "112 × 114 × 75",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 40,
+      "podpery": "ne",
+      "orientace": "poličkou na podložku, destička svisle",
+      "odhad_cas": "6.5 h",
+      "odhad_gramy": 88,
+      "poznamka": "Destička jde za květináč, 2 zápustné otvory pro vruty 4 mm (do hmoždinky). Nosný díl – vyšší výplň. Nejdřív přišroubovat, pak vložit květináč."
+    },
+    {
+      "soubor": "stojan-kostka-S.stl",
+      "nazev": "Stojan pro Kostku S",
+      "stav": "hotovo",
+      "rozmery_mm": "120 × 120 × 110",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 25,
+      "podpery": "ne",
+      "orientace": "kroužkem na podložku, nohy nahoru (STL už je otočené)",
+      "odhad_cas": "6 h",
+      "odhad_gramy": 83,
+      "poznamka": "V použití se otočí – květináč sedí na zkoseném lemu uvnitř kroužku. Nohy Ø10 mm."
+    },
+    {
+      "soubor": "drzak-kostka-S.stl",
+      "nazev": "Držák na zeď pro Kostku S",
+      "stav": "hotovo",
+      "rozmery_mm": "118 × 120 × 75",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 40,
+      "podpery": "ne",
+      "orientace": "poličkou na podložku, destička svisle",
+      "odhad_cas": "7 h",
+      "odhad_gramy": 101,
+      "poznamka": "Destička jde za květináč, 2 zápustné otvory pro vruty 4 mm (do hmoždinky). Nosný díl – vyšší výplň. Nejdřív přišroubovat, pak vložit květináč."
+    },
+    {
+      "soubor": "stojan-M.stl",
+      "nazev": "Stojan na nožičkách M",
+      "stav": "hotovo",
+      "rozmery_mm": "140 × 143 × 135",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 25,
+      "podpery": "ne",
+      "orientace": "kroužkem na podložku, nohy nahoru (STL už je otočené)",
+      "odhad_cas": "5.5 h",
+      "odhad_gramy": 79,
+      "poznamka": "V použití se otočí – květináč sedí na zkoseném lemu uvnitř kroužku. Nohy Ø10 mm."
+    },
+    {
+      "soubor": "drzak-M.stl",
+      "nazev": "Držák na zeď M",
+      "stav": "hotovo",
+      "rozmery_mm": "138 × 140 × 75",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 40,
+      "podpery": "ne",
+      "orientace": "poličkou na podložku, destička svisle",
+      "odhad_cas": "8 h",
+      "odhad_gramy": 112,
+      "poznamka": "Destička jde za květináč, 2 zápustné otvory pro vruty 4 mm (do hmoždinky). Nosný díl – vyšší výplň. Nejdřív přišroubovat, pak vložit květináč."
+    },
+    {
+      "soubor": "stojan-kostka-M.stl",
+      "nazev": "Stojan pro Kostku M",
+      "stav": "hotovo",
+      "rozmery_mm": "150 × 150 × 125",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 25,
+      "podpery": "ne",
+      "orientace": "kroužkem na podložku, nohy nahoru (STL už je otočené)",
+      "odhad_cas": "7 h",
+      "odhad_gramy": 101,
+      "poznamka": "V použití se otočí – květináč sedí na zkoseném lemu uvnitř kroužku. Nohy Ø10 mm."
+    },
+    {
+      "soubor": "drzak-kostka-M.stl",
+      "nazev": "Držák na zeď pro Kostku M",
+      "stav": "hotovo",
+      "rozmery_mm": "148 × 150 × 75",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 40,
+      "podpery": "ne",
+      "orientace": "poličkou na podložku, destička svisle",
+      "odhad_cas": "10 h",
+      "odhad_gramy": 140,
+      "poznamka": "Destička jde za květináč, 2 zápustné otvory pro vruty 4 mm (do hmoždinky). Nosný díl – vyšší výplň. Nejdřív přišroubovat, pak vložit květináč."
+    },
+    {
+      "soubor": "stojan-L.stl",
+      "nazev": "Stojan na nožičkách L",
+      "stav": "hotovo",
+      "rozmery_mm": "166 × 169 × 150",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 25,
+      "podpery": "ne",
+      "orientace": "kroužkem na podložku, nohy nahoru (STL už je otočené)",
+      "odhad_cas": "6.5 h",
+      "odhad_gramy": 92,
+      "poznamka": "V použití se otočí – květináč sedí na zkoseném lemu uvnitř kroužku. Nohy Ø10 mm."
+    },
+    {
+      "soubor": "drzak-L.stl",
+      "nazev": "Držák na zeď L",
+      "stav": "hotovo",
+      "rozmery_mm": "164 × 166 × 75",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 40,
+      "podpery": "ne",
+      "orientace": "poličkou na podložku, destička svisle",
+      "odhad_cas": "10 h",
+      "odhad_gramy": 142,
+      "poznamka": "Destička jde za květináč, 2 zápustné otvory pro vruty 4 mm (do hmoždinky). Nosný díl – vyšší výplň. Nejdřív přišroubovat, pak vložit květináč."
+    },
+    {
+      "soubor": "stojan-kostka-L.stl",
+      "nazev": "Stojan pro Kostku L",
+      "stav": "hotovo",
+      "rozmery_mm": "180 × 180 × 145",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 3,
+      "vypln_procent": 25,
+      "podpery": "ne",
+      "orientace": "kroužkem na podložku, nohy nahoru (STL už je otočené)",
+      "odhad_cas": "8.5 h",
+      "odhad_gramy": 121,
+      "poznamka": "V použití se otočí – květináč sedí na zkoseném lemu uvnitř kroužku. Nohy Ø10 mm."
+    },
+    {
+      "soubor": "drzak-kostka-L.stl",
+      "nazev": "Držák na zeď pro Kostku L",
+      "stav": "hotovo",
+      "rozmery_mm": "178 × 180 × 75",
+      "material": "PETG",
+      "vrstva_mm": 0.2,
+      "steny": 4,
+      "vypln_procent": 40,
+      "podpery": "ne",
+      "orientace": "poličkou na podložku, destička svisle",
+      "odhad_cas": "13.5 h",
+      "odhad_gramy": 188,
+      "poznamka": "Destička jde za květináč, 2 zápustné otvory pro vruty 4 mm (do hmoždinky). Nosný díl – vyšší výplň. Nejdřív přišroubovat, pak vložit květináč."
+    },
+    {
+      "soubor": "zapich-bylinky.stl",
+      "nazev": "Zápich na bylinky (bez nápisu)",
+      "stav": "hotovo",
+      "rozmery_mm": "46 × 85 × 3",
+      "material": "PETG",
+      "vrstva_mm": 0.12,
+      "steny": 3,
+      "vypln_procent": 100,
+      "podpery": "ne",
+      "orientace": "naplocho",
+      "odhad_cas": "15 min",
+      "odhad_gramy": 3,
+      "poznamka": "Prázdný vzor. Pro objednávku se generuje každý kus s nápisem zákazníka (vlastnosti Zápich 1–3): python3 zapich_generator.py \"bazalka\" → zapich-bazalka.stl. Max 10 znaků. Nápis 0,8 mm vystouplý – pro kontrast výměna filamentu ve výšce 2,4 mm."
+    }
+  ]
+}

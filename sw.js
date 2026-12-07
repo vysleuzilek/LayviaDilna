@@ -1,6 +1,7 @@
 // Jednoduchý service worker: nejdřív síť, při výpadku z cache (appka jde otevřít i offline).
-const CACHE = 'dilna-v5';
-const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon.svg', './icon-512.png'];
+// Modely (.3mf) se necachují – stahuje si je Bambu Studio samo.
+const CACHE = 'dilna-v6';
+const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon.svg', './icon-512.png', './lib/zapich.js', './lib/opentype.module.js', './lib/earcut.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -10,7 +11,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('.3mf')) return;
   e.respondWith(
     fetch(e.request).then(res => {
       const copy = res.clone();
