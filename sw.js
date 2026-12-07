@@ -1,6 +1,6 @@
 // Jednoduchý service worker: nejdřív síť, při výpadku z cache (appka jde otevřít i offline).
 // Modely (.3mf) se necachují – stahuje si je Bambu Studio samo.
-const CACHE = 'dilna-v6';
+const CACHE = 'dilna-v7';
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon.svg', './icon-512.png', './lib/zapich.js', './lib/opentype.module.js', './lib/earcut.js'];
 
 self.addEventListener('install', e => {

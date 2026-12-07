@@ -117,6 +117,15 @@ const M = {
 const baseName = soubor => soubor.replace(/\.stl$/i, '');
 const fileUrl = soubor => modelsBase() + '3mf/' + baseName(soubor) + '.3mf';
 const bambuUrl = soubor => 'bambustudio://open?file=' + encodeURIComponent(fileUrl(soubor));
+// velikost z názvu souboru: valec-S-plast → S, truhlik-maly-… → Malý, zavesny-hranaty-S → Hranatý S
+const SIZE_NAMES = { maly: 'Malý', velky: 'Velký', hranaty: 'Hranatý', pulkulaty: 'Půlkulatý' };
+function sizeOf(soubor) {
+  const fam = FAMILIES.find(([k]) => soubor.startsWith(k + '-'))?.[0]; if (!fam) return '';
+  const t = baseName(soubor).slice(fam.length + 1).split('-');
+  if (fam === 'zavesny') return `${SIZE_NAMES[t[0]] || t[0]} ${t[1] || ''}`.trim();
+  if (fam === 'zapich') return '';
+  return SIZE_NAMES[t[0]] || t[0].toUpperCase();
+}
 const familyOf = soubor => FAMILIES.find(([k]) => soubor.startsWith(k + '-'))?.[1] || 'Ostatní';
 const hoursOf = m => { const t = String(m?.odhad_cas || ''); const h = /([\d.,]+)\s*h/.exec(t); const mi = /([\d.,]+)\s*min/.exec(t); return (h ? parseFloat(h[1].replace(',', '.')) : 0) + (mi ? parseFloat(mi[1].replace(',', '.')) / 60 : 0); };
 const testOf = soubor => Store.state.tests[soubor] || {};
@@ -266,6 +275,33 @@ function specLine(m) {
     <span>podpěry: ${esc(m.podpery)}</span><span>${esc(m.rozmery_mm)}</span><span>≈ ${esc(testOf(m.soubor).hours ? fmtH(testOf(m.soubor).hours) : m.odhad_cas)}</span><span>≈ ${nf(realGrams(m.soubor))} g</span>
   </div>`;
 }
+// varianta → { badge: 'S', title: 'Autopilot', cls: 'autopilot' }
+const SIZE_RE = /^(S|M|L|XL|Malý|Velký)$/i;
+function variantInfo(v) {
+  const t = String(v || '').split(' / ').map(x => x.trim()).filter(Boolean);
+  const bi = t.findIndex(x => SIZE_RE.test(x));
+  const badge = bi >= 0 ? t[bi] : (/(\d+)\s*ks/.exec(v)?.[1] ? /(\d+)\s*ks/.exec(v)[1] + '×' : '•');
+  const rest = t.filter((_, i) => i !== bi);
+  const title = rest.join(' · ') || (bi >= 0 ? 'Velikost ' + t[bi] : v || '—');
+  const cls = /autopilot/i.test(v) ? 'autopilot' : /classic/i.test(v) ? 'classic' : '';
+  const sub = cls === 'autopilot' ? 'samozavlažovací · se zásobníkem' : cls === 'classic' ? 'bez zásobníku · s podtáckem' : '';
+  return { badge, title, cls, sub };
+}
+const vHead = (v, right = '', extraTitle = '') => { const i = variantInfo(v); return `<div class="vhead"><div class="vtitle"><span class="vsize">${esc(i.badge)}</span><span class="vtype">${esc(extraTitle || i.title)}${i.sub ? `<small>${i.sub}</small>` : ''}</span></div><div class="vmeta">${right}</div></div>`; };
+// kompaktní řádek dílu: číslo · název · parametry · tlačítka vpravo
+function pRow({ n, soubor, nazev, count, zapich, done, right = '', extra = '' }) {
+  const m = M.model(soubor);
+  return `<div class="prow ${done ? 'is-done' : ''}">
+    <span class="pnum">${n}</span>
+    <div class="pmain">
+      <div class="ptop"><span class="pname">${esc(nazev)}${count > 1 ? ` <span class="sub">×${count}</span>` : ''}</span>${right}</div>
+      ${specLine(m)}
+      ${m?.orientace ? `<div class="pnote">Orientace: ${esc(m.orientace)}${m.poznamka && !zapich ? ' · ' + esc(m.poznamka) : ''}</div>` : ''}
+      ${extra}
+    </div>
+    <div class="pbtns">${partButtons(soubor, zapich)}</div>
+  </div>`;
+}
 function orderCard(o) {
   const pg = orderProgress(o); const colors = [...new Set(o.items.map(i => i.color).filter(Boolean))];
   return `<a class="card tight hover" href="#/o/${o.id}">
@@ -329,23 +365,11 @@ pages.objednavky = params => {
 };
 
 function partRow(o, it, p, pi) {
-  const m = M.model(p.soubor); const done = p.done >= p.need;
-  return `<div class="part ${done ? 'is-done' : ''}">
-    <div class="row between wrap">
-      <div class="col" style="gap:2px">
-        <b>${esc(p.nazev)}${p.need > 1 ? ` <span class="sub">×${p.need}</span>` : ''}</b>
-        <span class="sub mono">${esc(p.zapich ? 'generuje se s nápisem' : baseName(p.soubor) + '.3mf')}</span>
-      </div>
-      <div class="qty">
+  const qty = `<div class="qty">
         <button data-act="pdone" data-id="${o.id}" data-it="${it.id}" data-p="${pi}" data-d="-1" aria-label="Ubrat">−</button>
         <b>${p.done}/${p.need}</b>
-        <button data-act="pdone" data-id="${o.id}" data-it="${it.id}" data-p="${pi}" data-d="1" aria-label="Vytištěno">+</button>
-      </div>
-    </div>
-    ${specLine(m)}
-    ${m?.orientace ? `<div class="sub">Orientace: ${esc(m.orientace)}</div>` : ''}
-    <div class="row wrap" style="gap:8px">${partButtons(p.soubor, p.zapich)}</div>
-  </div>`;
+        <button data-act="pdone" data-id="${o.id}" data-it="${it.id}" data-p="${pi}" data-d="1" aria-label="Vytištěno">+</button></div>`;
+  return pRow({ n: pi + 1, soubor: p.soubor, nazev: p.nazev, count: 1, zapich: p.zapich, done: p.done >= p.need, right: qty });
 }
 pages.o = ([id]) => {
   const o = Store.order(id); if (!o) return `${back('#/objednavky')}<div class="empty">Objednávka nenalezena.</div>`;
@@ -363,12 +387,12 @@ pages.o = ([id]) => {
   ${o.priority ? `<div class="banner warn-b">Přednostní tisk – tuhle objednávku tiskni jako první.</div>` : ''}
   <div class="layout">
     <div class="col">
-      ${o.items.map(it => `<div class="card">
-        <div class="row between wrap"><div class="col" style="gap:4px"><span class="label">${esc(it.product)}</span><h2>${esc(it.variant || '—')}${it.qty > 1 ? ` · ${it.qty} ks` : ''}</h2></div>
-          ${it.color ? `<span class="chip big-chip">${colorDot(it.color, 16)} ${esc(it.color)}</span>` : ''}</div>
-        ${it.unknown ? `<div class="banner warn-b">Tenhle produkt/variantu nemám v manifestu, nevím, co tisknout. Zkontroluj název ve Shopify a v manifest.json.</div>` : ''}
-        ${it.props.filter(p => !/z[aá]pich/i.test(p.name)).map(p => `<div class="sub">${esc(p.name)}: ${esc(p.value)}</div>`).join('')}
-        ${it.parts.map((p, pi) => partRow(o, it, p, pi)).join('')}
+      ${o.items.map(it => `<div class="variant ${variantInfo(it.variant).cls}">
+        ${vHead(it.variant, `${it.color ? `<span class="chip big-chip">${colorDot(it.color, 16)} ${esc(it.color)}</span>` : ''}${it.qty > 1 ? chip(it.qty + ' ks', 'on') : ''}`)}
+        <div class="prow" style="grid-template-columns:1fr;padding:10px 16px;background:#FBF7F0"><span class="label">${esc(it.product)}</span>
+          ${it.unknown ? `<div class="banner warn-b">Tenhle produkt/variantu nemám v manifestu, nevím, co tisknout. Zkontroluj název ve Shopify a v manifest.json.</div>` : ''}
+          ${it.props.filter(p => !/z[aá]pich/i.test(p.name)).map(p => `<div class="sub">${esc(p.name)}: ${esc(p.value)}</div>`).join('')}</div>
+        <div class="vbody">${it.parts.map((p, pi) => partRow(o, it, p, pi)).join('')}</div>
       </div>`).join('')}
     </div>
     <div class="col">
@@ -425,13 +449,9 @@ pages.tisk = () => {
   ${q.length ? q.map(g => `<div class="card">
     <div class="row between wrap"><div class="row" style="gap:10px">${colorDot(g.color, 22)}<h2>${esc(g.color || 'Bez barvy')}</h2></div>
       <span class="sub">${g.rows.reduce((a, r) => a + r.left, 0)} dílů · ≈ ${fmtH(g.hours)} · ≈ ${nf(g.grams)} g</span></div>
-    ${g.rows.map(r => { const m = M.model(r.soubor); return `<div class="part">
-      <div class="row between wrap"><div class="col" style="gap:2px"><b>${esc(r.nazev)} <span class="sub">×${r.left}</span></b>
-        <span class="sub">${r.refs.map(x => `<a href="#/o/${x.o.id}">#${esc(x.o.number)}${x.o.priority ? ' ⚑' : ''}</a>`).join(', ')}</span></div>
-        <button class="btn ghost sm" data-act="qdone" data-c="${esc(g.color)}" data-k="${esc(r.zapich ? 'z:' + r.zapich : r.soubor)}">+1 vytištěno</button></div>
-      ${specLine(m)}
-      <div class="row wrap" style="gap:8px">${partButtons(r.soubor, r.zapich)}</div>
-    </div>`; }).join('')}
+    <div class="vbody" style="margin:0 -16px -16px;border-top:1px solid var(--line)">${g.rows.map((r, i) => pRow({ n: i + 1, soubor: r.soubor, nazev: r.nazev, count: r.left, zapich: r.zapich,
+      right: `<button class="btn ghost sm" data-act="qdone" data-c="${esc(g.color)}" data-k="${esc(r.zapich ? 'z:' + r.zapich : r.soubor)}">+1 vytištěno</button>`,
+      extra: `<div class="sub">Objednávky: ${r.refs.map(x => `<a href="#/o/${x.o.id}">#${esc(x.o.number)}${x.o.priority ? ' ⚑' : ''}</a>`).join(', ')}</div>` })).join('')}</div>
   </div>`).join('') : '<div class="empty">Nic k tisku. 🎉</div>'}`;
 };
 
@@ -444,14 +464,17 @@ pages.knihovna = () => {
   ${pageHead('Knihovna modelů', '', `${M.models().length} modelů · ${M.products().length} variant`)}
   ${manifestBanner()}
   <label class="search">${ICON.search}<input id="lq" type="search" placeholder="Hledat produkt, variantu, díl…" value="${esc(libQuery)}"></label>
-  ${prods.map(p => `<details class="card" ${q ? 'open' : ''}><summary class="row between"><h2>${esc(p)}</h2><span class="sub">${M.variants(p).length} variant</span></summary>
-    ${M.variants(p).map(v => `<div class="variant"><div class="label">${esc(v.varianta)} · ${fmtH(v.dily.reduce((a, d) => a + realHours(d.soubor) * (d.kusu || 1), 0))} · ≈ ${nf(v.dily.reduce((a, d) => a + realGrams(d.soubor) * (d.kusu || 1), 0))} g</div>
-      ${v.dily.map(d => { const m = M.model(d.soubor); return `<div class="part">
-        <div class="row between wrap"><b>${esc(d.nazev)}${d.kusu > 1 ? ` <span class="sub">×${d.kusu}</span>` : ''}</b>${testOf(d.soubor).ok ? chip('Otestováno ✓', 'on') : chip('Neotestováno')}</div>
-        ${specLine(m)}${m?.orientace ? `<div class="sub">Orientace: ${esc(m.orientace)}</div>` : ''}${m?.poznamka ? `<div class="sub">${esc(m.poznamka)}</div>` : ''}
-        <div class="row wrap" style="gap:8px">${partButtons(d.soubor)}</div></div>`; }).join('')}
-    </div>`).join('')}
-  </details>`).join('') || '<div class="empty">Nic nenalezeno.</div>'}`;
+  ${prods.map((p, pi) => { const vs = M.variants(p);
+    return `<details class="card product" ${q || prods.length === 1 ? 'open' : ''}><summary><h2>${esc(p)}</h2><span class="sub">${vs.length} ${vs.length === 1 ? 'varianta' : vs.length < 5 ? 'varianty' : 'variant'}</span></summary>
+    <div class="pbody">
+      ${vs.length > 2 ? `<div class="vnav">${vs.map((v, vi) => `<a href="javascript:void 0" data-act="jump" data-to="v-${pi}-${vi}">${esc(v.varianta)}</a>`).join('')}</div>` : ''}
+      ${vs.map((v, vi) => { const h = v.dily.reduce((a, d) => a + realHours(d.soubor) * (d.kusu || 1), 0), g = v.dily.reduce((a, d) => a + realGrams(d.soubor) * (d.kusu || 1), 0);
+        const ok = v.dily.filter(d => testOf(d.soubor).ok).length;
+        return `<div class="variant ${variantInfo(v.varianta).cls}" id="v-${pi}-${vi}">
+        ${vHead(v.varianta, `${chip(v.dily.length + (v.dily.length === 1 ? ' díl' : v.dily.length < 5 ? ' díly' : ' dílů'))}${chip('≈ ' + fmtH(h))}${chip('≈ ' + nf(g) + ' g')}${chip(ok === v.dily.length ? 'Otestováno ✓' : `Test ${ok}/${v.dily.length}`, ok === v.dily.length ? 'ok' : '')}`)}
+        <div class="vbody">${v.dily.map((d, di) => pRow({ n: di + 1, soubor: d.soubor, nazev: d.nazev, count: d.kusu, right: testOf(d.soubor).ok ? chip('✓ otestováno', 'ok') : '' })).join('')}</div>
+      </div>`; }).join('')}
+    </div></details>`; }).join('') || '<div class="empty">Nic nenalezeno.</div>'}`;
 };
 
 /* ---------- test: každý model vytisknout, zkontrolovat a odškrtnout ---------- */
@@ -470,21 +493,18 @@ pages.test = () => {
   </div>
   ${fams.map(f => { const list = mods.filter(m => familyOf(m.soubor) === f); if (!list.length) return '';
     const fd = list.filter(m => testOf(m.soubor).ok).length; const vis = list.filter(show); if (!vis.length) return '';
-    return `<details class="card" open><summary class="row between"><h2>${esc(f)}</h2><span class="sub">${fd}/${list.length}</span></summary>
-    ${vis.map(m => { const t = testOf(m.soubor); return `<div class="part ${t.ok ? 'is-done' : ''}">
-      <div class="row between wrap">
-        <div class="col" style="gap:2px"><b>${esc(m.nazev)}</b><span class="sub mono">${esc(baseName(m.soubor))}.3mf</span></div>
-        <label class="check"><input type="checkbox" data-act="testok" data-s="${esc(m.soubor)}" ${t.ok ? 'checked' : ''}><span>${t.ok ? `Otestováno ${t.at ? new Date(t.at).toLocaleDateString('cs-CZ') : ''}` : 'Otestováno'}</span></label>
-      </div>
-      ${specLine(m)}
-      ${m.poznamka ? `<div class="sub">${esc(m.poznamka)}</div>` : ''}
-      <div class="grid3">
+    const sizes = [...new Set(vis.map(m => sizeOf(m.soubor)))];
+    return `<details class="card product" open><summary><h2>${esc(f)}</h2><span class="sub">${fd}/${list.length} otestováno</span></summary>
+    <div class="pbody">${sizes.map(sz => { const ms = vis.filter(m => sizeOf(m.soubor) === sz); const sd = ms.filter(m => testOf(m.soubor).ok).length;
+      return `<div class="variant"><div class="vhead"><div class="vtitle"><span class="vsize">${esc(sz.split(' ').pop() || '•')}</span><span class="vtype">${esc(sz.includes(' ') ? sz.split(' ')[0] : (sz ? 'Velikost ' + sz : 'Díl'))}</span></div><div class="vmeta">${chip(`${sd}/${ms.length}`, sd === ms.length ? 'ok' : '')}</div></div>
+      <div class="vbody">${ms.map((m, mi) => { const t = testOf(m.soubor); return pRow({ n: mi + 1, soubor: m.soubor, nazev: m.nazev, done: t.ok,
+        right: `<label class="check"><input type="checkbox" data-act="testok" data-s="${esc(m.soubor)}" ${t.ok ? 'checked' : ''}><span>${t.ok ? `Otestováno ${t.at ? new Date(t.at).toLocaleDateString('cs-CZ') : ''}` : 'Otestováno'}</span></label>`,
+        extra: `<div class="tgrid">
         <label class="field">Skutečný čas (h)<input type="number" step="0.1" min="0" data-act="testf" data-s="${esc(m.soubor)}" data-f="hours" value="${esc(t.hours ?? '')}" placeholder="${hoursOf(m) || ''}"></label>
         <label class="field">Skutečné gramy<input type="number" step="1" min="0" data-act="testf" data-s="${esc(m.soubor)}" data-f="grams" value="${esc(t.grams ?? '')}" placeholder="${esc(m.odhad_gramy)}"></label>
         <label class="field">Poznámka<input type="text" data-act="testf" data-s="${esc(m.soubor)}" data-f="note" value="${esc(t.note ?? '')}" placeholder="sedí / co upravit"></label>
-      </div>
-      <div class="row wrap" style="gap:8px">${m.soubor.startsWith('zapich') ? `${partButtons(m.soubor)}<button class="btn ghost sm" data-act="zapich" data-t="bazalka">Zkušební „bazalka“</button>` : partButtons(m.soubor)}</div>
-    </div>`; }).join('')}</details>`; }).join('')}`;
+      </div>${m.soubor.startsWith('zapich') ? `<div><button class="btn ghost sm" data-act="zapich" data-t="bazalka">Zkušební zápich „bazalka“</button></div>` : ''}` }); }).join('')}</div></div>`; }).join('')}
+    </div></details>`; }).join('')}`;
 };
 
 /* ---------- ruční objednávka (na test celého procesu) ---------- */
@@ -562,7 +582,7 @@ pages.nastaveni = () => {
         <label class="btn ghost">Nahrát zálohu<input type="file" accept="application/json" data-act="import" hidden></label>
         <button class="btn danger sm" data-act="reset">Smazat všechna data</button>
       </div>
-      <div class="sub">Layvia Dílna 2.0</div>
+      <div class="sub">Layvia Dílna 2.1</div>
     </div>
   </div>`;
 };
@@ -614,6 +634,7 @@ document.addEventListener('click', async e => {
   try {
     switch (act) {
       case 'filter': listFilter = el.dataset.f; render(true); break;
+      case 'jump': document.getElementById(el.dataset.to)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
       case 'tfilter': testFilter = el.dataset.f; render(true); break;
       case 'shopsync': await syncShopify(true); render(true); break;
       case 'reloadmanifest': await loadManifest(); toast(Store.manifestErr ? 'Chyba: ' + Store.manifestErr : 'Manifest načten'); render(true); break;
